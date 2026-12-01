@@ -64,7 +64,7 @@ export default function ManagerTraining() {
             <VideoPlayer
               title="Manager Dashboard Tutorial"
               duration="32:32"
-              src="https://bosai-media.s3.us-east-1.amazonaws.com/training/manager-dashboard-tutorial.mp4"
+              src="https://bosai-media.s3.us-east-1.amazonaws.com/dashboard/manager-dashboard.mp4"
             />
           </div>
         </section>
