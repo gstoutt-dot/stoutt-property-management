@@ -62,7 +62,7 @@ export default function BoardTraining() {
             <VideoPlayer
               title="Board Dashboard Tutorial"
               duration="9:19"
-              src="https://bosai-media.s3.us-east-1.amazonaws.com/training/board-dashboard-tutorial.mp4"
+              src="https://bosai-media.s3.us-east-1.amazonaws.com/dashboard/board-dashboard.mp4"
             />
           </div>
         </section>
