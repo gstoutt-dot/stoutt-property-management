@@ -66,7 +66,7 @@ export default function HomeownerTraining() {
             <VideoPlayer
               title="Homeowner Dashboard Tutorial"
               duration="18:12"
-              src="https://bosai-media.s3.us-east-1.amazonaws.com/training/homeowner-dashboard-tutorial.mp4"
+              src="https://bosai-media.s3.us-east-1.amazonaws.com/dashboard/homeowner-dashboard.mp4"
             />
           </div>
         </section>
