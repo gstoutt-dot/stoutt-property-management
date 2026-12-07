@@ -60,7 +60,7 @@ export default function PrivacyPolicy() {
           </p>
 
           <h2 className="text-xl font-semibold text-white">Campaign video engagement</h2>
-          <p>Some marketing email links open a video viewing page. You may choose private viewing or explicitly share playback activity with Stoutt Property Management and authorized BOSai sales personnel. Shared activity may include playback start, portions played, completion, repeat viewing sessions and demo-link clicks associated with the campaign recipient link. These measurements support relevant follow-up; they do not verify the identity of the individual viewer. You can stop sharing at any time. Private viewing does not report playback activity. Email delivery, open and link-click reporting may still occur through the email service.</p>
+          <p>Some marketing email links open a video viewing page. Unless you turn off activity reporting on that page, playback start, portions played, completion, repeat playback sessions and demo-link clicks may be reported to Stoutt Property Management and authorized BOSai sales personnel and associated with the campaign recipient link. These measurements are used for internal sales follow-up; they do not verify the identity of the individual viewer. You can turn off activity reporting before or during playback without interrupting your viewing. Turning it off prevents further playback and demo-link reporting on that page; it does not erase activity already reported. Email delivery, open and link-click reporting may still occur through the email service.</p>
 
           <h2 className="text-xl font-semibold text-white">
             Data Sharing

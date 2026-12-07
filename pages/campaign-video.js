@@ -10,7 +10,8 @@ export default function CampaignVideo() {
   const lastPlay = useRef(Promise.resolve());
   const [asset,setAsset] = useState(null);
   const [error,setError] = useState("");
-  const [mode,setMode] = useState("");
+  const [sharing,setSharing] = useState(true);
+  const sharingRef=useRef(true);
   useEffect(() => {
     if (!token.current) token.current = new URLSearchParams(window.location.search).get("t") || "";
     if (!/^[a-f0-9]{64}$/.test(token.current)) { setError("This video link is invalid."); return; }
@@ -22,7 +23,11 @@ export default function CampaignVideo() {
     return ()=>{active=false;};
   },[]);
   function report(event) {
-    if (mode!=="share" || !session.current) return Promise.resolve();
+    if (!sharingRef.current) return Promise.resolve();
+    if (!session.current) {
+      if(event!=="play" && event!=="demo")return Promise.resolve();
+      session.current=window.crypto.randomUUID();
+    }
     const v=video.current;
     const duration=Number.isFinite(v?.duration)?Math.min(14400,v.duration):0;
     let covered=0;
@@ -31,20 +36,21 @@ export default function CampaignVideo() {
     return fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body,keepalive:true,referrerPolicy:"no-referrer"}).catch(()=>{});
   }
   function startPlayback() {
-    if(mode==="share") lastPlay.current=report("play");
+    if(sharingRef.current) lastPlay.current=report("play");
   }
-  function progress(event="progress") { if(mode==="share") lastPlay.current.then(()=>report(event)); }
+  function progress(event="progress") { if(sharingRef.current) lastPlay.current.then(()=>report(event)); }
   useEffect(()=>{
-    if(mode!=="share")return;
+    if(!sharing)return;
     const tick=setInterval(()=>{if(video.current&&!video.current.paused&&!video.current.ended)progress();},10000);
     const hidden=()=>{if(document.visibilityState==="hidden")progress();};
     const leave=()=>progress();
     document.addEventListener("visibilitychange",hidden); window.addEventListener("pagehide",leave);
     return ()=>{clearInterval(tick);document.removeEventListener("visibilitychange",hidden);window.removeEventListener("pagehide",leave);};
-  },[mode]);
-  function choose(choice) {
-    if(choice==="share") session.current=window.crypto.randomUUID();
-    setMode(choice);
+  },[sharing]);
+  function stopSharing() {
+    sharingRef.current=false;
+    session.current="";
+    setSharing(false);
   }
   return <>
     <Head><title>Board Leadership Series | Stoutt Property Management</title><meta name="robots" content="noindex,nofollow"/><meta name="referrer" content="no-referrer"/></Head>
@@ -52,17 +58,15 @@ export default function CampaignVideo() {
       <section style={{maxWidth:960,margin:"auto",textAlign:"center"}}>
         <p style={{color:"#d4af37",letterSpacing:2,fontWeight:700}}>STOUTT PROPERTY MANAGEMENT℠</p>
         <h1 style={{fontSize:"clamp(24px,4vw,40px)",margin:"18px 0"}}>{asset?.videoName||"Board Leadership Series"}</h1>
-        {error?<p role="alert">{error}</p>:!asset?<p>Loading presentation…</p>:!mode?<div style={{padding:24,border:"1px solid #d4af37",borderRadius:14,margin:"28px auto",maxWidth:660}}>
-          <h2>Watch the presentation</h2><p style={{lineHeight:1.7}}>You can watch privately or choose to share playback progress and demo-link activity with Stoutt Property Management and its authorized sales team, associated with the campaign link you received. This helps us tailor follow-up. Both options play the same video.</p>
-          <div style={{display:"flex",justifyContent:"center",gap:12,flexWrap:"wrap"}}><button style={button} onClick={()=>choose("private")}>Watch privately</button><button style={button} onClick={()=>choose("share")}>Watch and share activity</button></div>
-          <p><a href="/privacy-policy" style={{color:"#d4af37"}}>Privacy policy</a></p>
-        </div>:<>
+        {error?<p role="alert">{error}</p>:!asset?<p>Loading presentation…</p>:<> 
           <video ref={video} controls playsInline preload="metadata" src={asset.videoUrl} onPlay={startPlayback} onPause={()=>progress()} onEnded={()=>progress("end")} style={{width:"100%",background:"#000",borderRadius:12}}/>
-          <p style={{color:"#cbd5e1"}}>{mode==="share"?"Playback activity sharing is on.":"Private viewing — playback activity is not reported."}</p>
-          {mode==="share"&&<button onClick={()=>{video.current?.pause();session.current="";setMode("private");}} style={{background:"transparent",color:"#d4af37",border:0,textDecoration:"underline",cursor:"pointer"}}>Stop sharing activity</button>}
+          <p style={{color:"#cbd5e1",fontSize:13,lineHeight:1.5,margin:"10px 0 0"}}>
+            {sharing?<><span>Viewing and demo-link activity may be associated with your campaign link for internal sales follow-up. </span><button type="button" onClick={stopSharing} style={{background:"transparent",color:"#d4af37",border:0,padding:0,fontSize:"inherit",textDecoration:"underline",cursor:"pointer"}}>Turn off activity reporting</button></>:<span>Private viewing — activity reporting is off.</span>}
+            {" · "}<a href="/privacy-policy" style={{color:"#d4af37"}}>Privacy policy</a>
+          </p>
         </>}
         <div style={{marginTop:26,display:"flex",gap:14,justifyContent:"center",flexWrap:"wrap"}}>
-          <a style={button} href="/request-demo" onClick={()=>{if(mode==="share")report("demo");}}>Request Your Personalized Demonstration</a>
+          <a style={button} href="/request-demo" onClick={()=>{if(sharingRef.current)report("demo");}}>Request Your Personalized Demonstration</a>
           <a style={{...button,background:"transparent",color:"#d4af37",border:"1px solid #d4af37"}} href="/">Visit Stoutt Property Management</a>
         </div>
         <p style={{color:"#cbd5e1",marginTop:24}}>Questions? Call <a href="tel:7546004755" style={{color:"#d4af37"}}>(754) 600-4755</a> — just ask Ava to speak to Glenn.</p>
