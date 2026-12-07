@@ -60,16 +60,20 @@ export default function CampaignVideo() {
         <h1 style={{fontSize:"clamp(24px,4vw,40px)",margin:"18px 0"}}>{asset?.videoName||"Board Leadership Series"}</h1>
         {error?<p role="alert">{error}</p>:!asset?<p>Loading presentation…</p>:<> 
           <video ref={video} controls playsInline preload="metadata" src={asset.videoUrl} onPlay={startPlayback} onPause={()=>progress()} onEnded={()=>progress("end")} style={{width:"100%",background:"#000",borderRadius:12}}/>
-          <p style={{color:"#cbd5e1",fontSize:13,lineHeight:1.5,margin:"10px 0 0"}}>
-            {sharing?<><span>Viewing and demo-link activity may be associated with your campaign link for internal sales follow-up. </span><button type="button" onClick={stopSharing} style={{background:"transparent",color:"#d4af37",border:0,padding:0,fontSize:"inherit",textDecoration:"underline",cursor:"pointer"}}>Turn off activity reporting</button></>:<span>Private viewing — activity reporting is off.</span>}
-            {" · "}<a href="/privacy-policy" style={{color:"#d4af37"}}>Privacy policy</a>
-          </p>
         </>}
         <div style={{marginTop:26,display:"flex",gap:14,justifyContent:"center",flexWrap:"wrap"}}>
           <a style={button} href="/request-demo" onClick={()=>{if(sharingRef.current)report("demo");}}>Request Your Personalized Demonstration</a>
           <a style={{...button,background:"transparent",color:"#d4af37",border:"1px solid #d4af37"}} href="/">Visit Stoutt Property Management</a>
         </div>
         <p style={{color:"#cbd5e1",marginTop:24}}>Questions? Call <a href="tel:7546004755" style={{color:"#d4af37"}}>(754) 600-4755</a> — just ask Ava to speak to Glenn.</p>
+        <footer style={{marginTop:24,fontSize:12,color:"#cbd5e1"}}>
+          <details>
+            <summary style={{color:"#d4af37",cursor:"pointer"}}>Privacy &amp; viewing activity</summary>
+            <p style={{lineHeight:1.5,margin:"8px auto",maxWidth:560}}>Playback and demo-link activity may be associated with your campaign link for internal sales follow-up.</p>
+            {sharing?<button type="button" onClick={stopSharing} style={{background:"transparent",color:"#d4af37",border:0,padding:0,fontSize:"inherit",textDecoration:"underline",cursor:"pointer"}}>Turn off activity reporting</button>:<span>Activity reporting is off.</span>}
+            {" · "}<a href="/privacy-policy" style={{color:"#d4af37"}}>Privacy policy</a>
+          </details>
+        </footer>
       </section>
     </main>
   </>;
