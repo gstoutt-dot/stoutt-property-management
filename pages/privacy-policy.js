@@ -11,7 +11,7 @@ export default function PrivacyPolicy() {
         </h1>
 
         <p className="mt-4 text-sm text-slate-400">
-          Last updated: May 12, 2026
+          Last updated: December 7, 2026
         </p>
 
         <div className="mt-8 space-y-6 text-sm leading-7 text-slate-300">
@@ -58,6 +58,9 @@ export default function PrivacyPolicy() {
             process service and account review requests, synchronize authorized
             accounting information, and improve operational communication.
           </p>
+
+          <h2 className="text-xl font-semibold text-white">Campaign video engagement</h2>
+          <p>Some marketing email links open a video viewing page. You may choose private viewing or explicitly share playback activity with Stoutt Property Management and authorized BOSai sales personnel. Shared activity may include playback start, portions played, completion, repeat viewing sessions and demo-link clicks associated with the campaign recipient link. These measurements support relevant follow-up; they do not verify the identity of the individual viewer. You can stop sharing at any time. Private viewing does not report playback activity. Email delivery, open and link-click reporting may still occur through the email service.</p>
 
           <h2 className="text-xl font-semibold text-white">
             Data Sharing
