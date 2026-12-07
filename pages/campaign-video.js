@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Head from "next/head";
 
 const endpoint = "https://www.bosaisoftware.com/api/campaign-video-engagement";
+const privacyPreferenceKey = "spm_campaign_video_activity_disabled";
 const button = {display:"inline-block",padding:"13px 20px",borderRadius:9,background:"#d4af37",color:"#07132d",fontWeight:700,border:0,cursor:"pointer",textDecoration:"none"};
 export default function CampaignVideo() {
   const token = useRef("");
@@ -12,6 +13,19 @@ export default function CampaignVideo() {
   const [error,setError] = useState("");
   const [sharing,setSharing] = useState(true);
   const sharingRef=useRef(true);
+  useEffect(() => {
+    function syncPrivacyPreference() {
+      let enabled=true;
+      try { enabled=window.localStorage.getItem(privacyPreferenceKey)!=="true"; } catch { enabled=false; }
+      if (!enabled) session.current="";
+      sharingRef.current=enabled;
+      setSharing(enabled);
+    }
+    syncPrivacyPreference();
+    window.addEventListener("storage",syncPrivacyPreference);
+    window.addEventListener("focus",syncPrivacyPreference);
+    return ()=>{window.removeEventListener("storage",syncPrivacyPreference);window.removeEventListener("focus",syncPrivacyPreference);};
+  },[]);
   useEffect(() => {
     if (!token.current) token.current = new URLSearchParams(window.location.search).get("t") || "";
     if (!/^[a-f0-9]{64}$/.test(token.current)) { setError("This video link is invalid."); return; }
@@ -47,11 +61,6 @@ export default function CampaignVideo() {
     document.addEventListener("visibilitychange",hidden); window.addEventListener("pagehide",leave);
     return ()=>{clearInterval(tick);document.removeEventListener("visibilitychange",hidden);window.removeEventListener("pagehide",leave);};
   },[sharing]);
-  function stopSharing() {
-    sharingRef.current=false;
-    session.current="";
-    setSharing(false);
-  }
   return <>
     <Head><title>Board Leadership Series | Stoutt Property Management</title><meta name="robots" content="noindex,nofollow"/><meta name="referrer" content="no-referrer"/></Head>
     <main style={{background:"#07132d",minHeight:"100vh",color:"#fff",padding:"36px 20px",fontFamily:"Arial,sans-serif"}}>
@@ -66,13 +75,8 @@ export default function CampaignVideo() {
           <a style={{...button,background:"transparent",color:"#d4af37",border:"1px solid #d4af37"}} href="/">Visit Stoutt Property Management</a>
         </div>
         <p style={{color:"#cbd5e1",marginTop:24}}>Questions? Call <a href="tel:7546004755" style={{color:"#d4af37"}}>(754) 600-4755</a> — just ask Ava to speak to Glenn.</p>
-        <footer style={{marginTop:24,fontSize:12,color:"#cbd5e1"}}>
-          <details>
-            <summary style={{color:"#d4af37",cursor:"pointer"}}>Privacy &amp; viewing activity</summary>
-            <p style={{lineHeight:1.5,margin:"8px auto",maxWidth:560}}>Playback and demo-link activity may be associated with your campaign link for internal sales follow-up.</p>
-            {sharing?<button type="button" onClick={stopSharing} style={{background:"transparent",color:"#d4af37",border:0,padding:0,fontSize:"inherit",textDecoration:"underline",cursor:"pointer"}}>Turn off activity reporting</button>:<span>Activity reporting is off.</span>}
-            {" · "}<a href="/privacy-policy" style={{color:"#d4af37"}}>Privacy policy</a>
-          </details>
+        <footer style={{marginTop:24,fontSize:12}}>
+          <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" style={{color:"#cbd5e1"}}>Privacy Policy</a>
         </footer>
       </section>
     </main>

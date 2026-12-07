@@ -1,4 +1,20 @@
+import { useEffect, useState } from "react";
+
+const privacyPreferenceKey = "spm_campaign_video_activity_disabled";
 export default function PrivacyPolicy() {
+  const [disabled,setDisabled]=useState(null);
+  const [error,setError]=useState("");
+  useEffect(()=>{
+    try { setDisabled(window.localStorage.getItem(privacyPreferenceKey)==="true"); }
+    catch { setError("Activity reporting is disabled when local privacy preferences cannot be accessed."); }
+  },[]);
+  function changePreference(value) {
+    try {
+      window.localStorage.setItem(privacyPreferenceKey,String(value));
+      setDisabled(value);
+      setError("");
+    } catch { setError("Your browser could not save this preference."); }
+  }
   return (
     <main className="min-h-screen bg-slate-950 px-6 py-12 text-slate-200">
       <section className="mx-auto max-w-4xl rounded-3xl border border-white/10 bg-white/[0.04] p-8">
@@ -60,7 +76,12 @@ export default function PrivacyPolicy() {
           </p>
 
           <h2 className="text-xl font-semibold text-white">Campaign video engagement</h2>
-          <p>Some marketing email links open a video viewing page. Unless you turn off activity reporting on that page, playback start, portions played, completion, repeat playback sessions and demo-link clicks may be reported to Stoutt Property Management and authorized BOSai sales personnel and associated with the campaign recipient link. These measurements are used for internal sales follow-up; they do not verify the identity of the individual viewer. You can turn off activity reporting before or during playback without interrupting your viewing. Turning it off prevents further playback and demo-link reporting on that page; it does not erase activity already reported. Email delivery, open and link-click reporting may still occur through the email service.</p>
+          <p>Some marketing email links open a video viewing page. Unless activity reporting is turned off using the preference below, playback start, portions played, completion, repeat playback sessions and demo-link clicks may be reported to Stoutt Property Management and authorized BOSai sales personnel and associated with the campaign recipient link. These measurements are used for internal sales follow-up; they do not verify the identity of the individual viewer. You can turn off reporting before or during playback without interrupting your viewing. This preference applies to future reporting in this browser; it does not erase activity already reported. Email delivery, open and link-click reporting may still occur through the email service.</p>
+          <div className="rounded-xl border border-white/10 p-4">
+            <p>Campaign video activity reporting: {disabled===null?"Preference unavailable":disabled?"Off":"On"}</p>
+            {disabled!==null&&<button type="button" className="mt-3 rounded-lg bg-amber-400 px-4 py-2 font-semibold text-slate-950" onClick={()=>changePreference(!disabled)}>{disabled?"Turn on activity reporting":"Turn off activity reporting"}</button>}
+            {error&&<p role="status">{error}</p>}
+          </div>
 
           <h2 className="text-xl font-semibold text-white">
             Data Sharing
