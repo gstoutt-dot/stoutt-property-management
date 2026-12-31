@@ -1,5 +1,135 @@
 import React, { useState } from "react";
 
+const AWS = "https://stoutt-property-management.s3.us-east-1.amazonaws.com/";
+
+const videos = [
+  { id: "v1", title: "Board Alignment Framework", video: AWS + "V1+-+SPM+Board+Alignment+Framework.mp4", thumbnail: AWS + "SPM_V1_Thumbnail.jpg" },
+  { id: "v2", title: "Board Education", video: AWS + "V2+-+SPM+Board+Education.mp4", thumbnail: AWS + "SPM_V2_Thumbnail.jpg" },
+  { id: "v3", title: "Proactive Community Management", video: AWS + "V3+-+SPM+Proactive+Community+Management.mp4", thumbnail: AWS + "SPM_V3_Thumbnail.jpg" },
+  { id: "v4", title: "From Board Decisions to Documented Results", video: AWS + "V4+-+SPM+From+Board+Decisions+to+Documented+Results.mp4", thumbnail: AWS + "V4+-+From+Board+Decisions+to+Results.png" },
+  { id: "v5", title: "The Homeowner Experience", video: AWS + "V5+-+SPM+The+Homeowner+Experience.mp4", thumbnail: AWS + "V5+-+The+Homeowner+Experience.png" },
+  { id: "v6", title: "Financial Intelligence and Responsible Stewardship", video: AWS + "V6+-+SPM+Financial+Intelligence+and+Responsible+Stewardship.mp4", thumbnail: AWS + "V6+-+Financial+Intelligence+and+Responsible+Stewardship.png" },
+  { id: "v7", title: "Engineering Awareness and Long Term Asset Protection", video: AWS + "V7+-+SPM+Engineering+Awareness+and+Long+Term+Asset+Protection.mp4", thumbnail: AWS + "V7+-+THUMBNAIL+-+Engineering+Awareness+and+Asset+Protection.png" },
+];
+
+const stats = [["82","Associations Managed"],["$500M+","Assets Overseen"],["20,000+","Lives Impacted"],["$25M+","Restoration Oversight"],["36+","Years of Experience"],["24/7","Systems-Driven Response"]];
+
+const comparison = [
+  {heading:"TRADITIONAL APPROACH",title:"Disconnected Management",highlight:false,items:["Reactive problem solving","Fragmented communications","Limited financial visibility","Manual follow-up","Knowledge lost through turnover","Disconnected project oversight"]},
+  {heading:"THE SPM APPROACH",title:"Connected Stewardship",highlight:true,items:["Proactive oversight","Organized communications","Accessible financial intelligence","Documented responsibilities","Institutional continuity","Coordinated project oversight"]},
+];
+
+const environments = [
+  ["users","Board Operating Environment","Governance, oversight and informed decisions."],
+  ["message","Homeowner Operating Environment","Accessible information, assistance and communication."],
+  ["clipboard","Management Operating Environment","Organized responsibilities and documented follow-through."],
+  ["chart","BOSai Accounting℠","Financial information and responsible stewardship."],
+];
+
+const solutions = [
+  ["message","Communication","Ava AI and organized communications supported by real management professionals.","/services#video-v5","Explore Services"],
+  ["users","Board Education","The Stoutt Board Alignment Framework™ supports informed governance.","/alignment","Explore Alignment"],
+  ["chart","Financial Intelligence","Accessible financial information to support responsible decisions.","/services#video-v6","Explore Services"],
+  ["wallet","Enhanced Collections","Structured collections support at no additional management charge to the association.","/collections","Explore Collections"],
+  ["wrench","Maintenance & Restoration","Experienced coordination, organized responsibilities and documented progress.","/services#video-v7","Explore Services"],
+  ["shield","Proactive Management","Professional oversight designed to identify priorities before problems escalate.","/why-switch","Explore Why Switch"],
+];
+
+const properties = [
+  ["/bocawest.jpeg","Luxury Residential Communities"],
+  ["/environtowers2.jpeg","High-Rise Condominiums"],
+  ["/hoapic2.jpg","HOA Communities"],
+  ["/condo.jpeg","South Florida Condominiums"],
+];
+
+const icons = {
+  users: "M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2 M16 4a4 4 0 0 1 0 8 M21 21v-2a4 4 0 0 0-3-4 M9.5 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8",
+  network: "M9 2h6v6H9z M2 16h6v6H2z M16 16h6v6h-6z M12 8v4 M5 16v-4h14v4",
+  shield: "M12 2 21 6v6c0 5-4 8-9 10-5-2-9-5-9-10V6z M7 12l3 3 7-7",
+  mail: "M3 5h18v14H3z M3 6l9 7 9-7",
+  clipboard: "M8 5H5v16h14V5h-3 M9 3h6v4H9z M8 12h8 M8 16h8",
+  wallet: "M20 8V5H5a2 2 0 0 0-2 2v12h18V8H5 M21 12h-5v4h5",
+  wrench: "M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 13l-3-3z",
+  clock: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M12 6v6l4 2",
+  message: "M21 11.5a8.5 8.5 0 0 1-8.5 8.5H3l1.5-4A8.5 8.5 0 1 1 21 11.5z M8 12h.01 M12 12h.01 M16 12h.01",
+  chart: "M3 3v18h18 M6 16l5-5 4 3 6-8 M16 6h5v5",
+  database: "M3 6a9 4 0 1 0 18 0 9 4 0 1 0-18 0 M3 6v12a9 4 0 0 0 18 0V6 M3 12a9 4 0 0 0 18 0",
+  folder: "M3 5h7l2 3h9v12H3z M3 11h18",
+  settings: "M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.6 5.6l2.1 2.1 M16.3 16.3l2.1 2.1 M5.6 18.4l2.1-2.1 M16.3 7.7l2.1-2.1 M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10",
+  help: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M9 8a3 3 0 1 1 4 3c-1 1-1 2-1 3 M12 17h.01",
+};
+
+function Icon({ name, className = "h-8 w-8" }) {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={className}><path d={icons[name]}/></svg>;
+}
+
+const section = "border-b border-white/10 px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24";
+const wrap = "mx-auto max-w-7xl";
+const h = "text-center text-3xl font-semibold leading-tight text-white sm:text-4xl lg:text-5xl";
+const body = "text-base leading-7 text-slate-300 sm:leading-8";
+const center = "mx-auto max-w-3xl text-center";
+const label = "text-center text-xs font-semibold tracking-widest text-[#f5cc42] sm:text-sm";
+const panel = "rounded-2xl border border-white/10 bg-[#151824]";
+const goldPanel = "rounded-2xl border border-[#bfa04c] bg-[#151824]";
+const solution = "font-semibold text-[#f5cc42]";
+const btn = "inline-flex items-center justify-center rounded-full bg-[#f5cc42] px-6 py-3.5 text-center text-sm font-semibold text-slate-950 transition hover:bg-yellow-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yellow-300";
+const secondary = "inline-flex items-center justify-center rounded-full border border-white/30 px-6 py-3.5 text-center text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yellow-300";
+
+function Solution({ children, className = "", title = "The SPM Solution" }) {
+  return <div className={className}><p className={solution}>{title}</p><div className="mt-3 text-white">{children}</div></div>;
+}
+
+
+const textLink = "inline-flex items-center text-sm font-semibold text-[#f5cc42] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yellow-300";
+
+function HeroGraphic() {
+  return <div className="mx-auto mt-10 max-w-3xl">
+    <div className="grid grid-cols-3 gap-2 sm:gap-5">
+      {[["shield","Experience"],["network","Intelligence"],["users","Personal Service"]].map(([icon,title])=><div key={title} className="flex min-w-0 flex-col items-center text-center">
+        <span className="grid h-20 w-20 place-items-center rounded-full border border-[#bfa04c] bg-[#151824] text-[#f5cc42] sm:h-28 sm:w-28"><Icon name={icon} className="h-9 w-9 sm:h-12 sm:w-12"/></span>
+        <p className="mt-3 text-sm font-semibold leading-6 sm:text-lg">{title}</p>
+      </div>)}
+    </div>
+    <svg aria-hidden="true" viewBox="0 0 600 80" preserveAspectRatio="none" className="h-14 w-full sm:h-20"><path d="M100 0V35H500V0M300 0V80" stroke="#bfa04c" strokeWidth="1.8" vectorEffect="non-scaling-stroke" fill="none"/></svg>
+    <div className={goldPanel+" mx-auto max-w-lg p-5 sm:p-7"}><p className="text-xl font-bold text-[#f5cc42] sm:text-2xl">Stoutt Property Management℠</p><p className="mt-2 text-sm sm:text-base">Powered by BOSai Software℠</p></div>
+  </div>;
+}
+
+function ConnectedGraphic() {
+  const nodes=[{x:300,y:43,a:"Board",b:"Governance"},{x:105,y:165,a:"Homeowners",b:"Personal Service"},{x:495,y:165,a:"Management",b:"Operations"},{x:300,y:287,a:"Financial Teams",b:"Financial Oversight"}];
+  return <svg viewBox="0 0 600 332" role="img" aria-label="BOSai Intelligence connects governance, homeowner service, management operations and financial oversight." className="mx-auto h-auto w-full max-w-3xl">
+    {nodes.map(n=><path key={n.a} d={`M300 165 L${n.x} ${n.y}`} stroke="#bfa04c" strokeWidth="2" strokeDasharray="5 4" fill="none"/>)}
+    <circle cx="300" cy="165" r="82" fill="#f5cc42"/>
+    <text x="300" y="157" fontSize="34" fontWeight="700" fill="#080b17" textAnchor="middle">BOSai</text>
+    <text x="300" y="185" fontSize="20" fontWeight="600" fill="#080b17" textAnchor="middle">Intelligence℠</text>
+    {nodes.map(n=><g key={n.a}><rect x={n.x-96} y={n.y-36} width="192" height="72" rx="12" fill="#151824" stroke="#bfa04c"/><text x={n.x} y={n.y-3} fill="#fff" fontSize="19" fontWeight="600" textAnchor="middle">{n.a}</text><text x={n.x} y={n.y+20} fill="#f5cc42" fontSize="15" textAnchor="middle">{n.b}</text></g>)}
+  </svg>;
+}
+
+function VideoGallery() {
+  const [playing,setPlaying] = useState(null);
+  const [failed,setFailed] = useState(null);
+  const start = id=>{setFailed(null);setPlaying(id);};
+  return <div className="mt-10 grid gap-6 lg:grid-cols-3">
+    {videos.map(item=><article key={item.id} id={"home-video-"+item.id} className={panel+" flex flex-col overflow-hidden "+(item.id==="v7"?"lg:col-start-2":"")}>
+      {playing===item.id?<div className="aspect-video bg-black"><video key={item.id} src={item.video} poster={item.thumbnail} controls autoPlay playsInline preload="metadata" aria-label={item.title} className="h-full w-full" onError={()=>setFailed(item.id)}/></div>:
+      <button type="button" aria-label={"Watch "+item.title} onClick={()=>start(item.id)} className="group relative block aspect-video w-full overflow-hidden bg-[#1c2130] focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-300">
+        <img src={item.thumbnail} alt={item.title} loading="lazy" decoding="async" className="h-full w-full object-contain"/>
+        <span aria-hidden="true" className="absolute inset-0 grid place-items-center bg-black/10 transition group-hover:bg-black/25"><span className="grid h-14 w-14 place-items-center rounded-full bg-[#f5cc42] text-slate-950 shadow-lg transition group-hover:scale-110"><svg viewBox="0 0 24 24" fill="currentColor" className="ml-1 h-7 w-7"><path d="M6 3 21 12 6 21z"/></svg></span></span>
+      </button>}
+      <div className="flex flex-1 flex-col p-6">
+        <p className="text-xs font-semibold uppercase tracking-widest text-[#eac34b]">{item.id}</p>
+        <h3 className="mt-3 text-xl font-semibold leading-tight">{item.title}</h3>
+        
+        <div className="mt-auto flex flex-wrap items-center gap-3 pt-5">
+          {playing===item.id?<button type="button" onClick={()=>{setPlaying(null);setFailed(null);}} className={secondary}>Close video</button>:<button type="button" onClick={()=>start(item.id)} className="text-sm font-semibold text-[#f5cc42] hover:underline">▶ Watch presentation</button>}
+          {failed===item.id && <a className="text-sm text-[#f5cc42] underline" href={item.video} target="_blank" rel="noreferrer">Open video directly</a>}
+        </div>
+      </div>
+    </article>)}
+  </div>;
+}
+
 export default function HomePage() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [boardMenuOpen, setBoardMenuOpen] = useState(false);
@@ -56,46 +186,10 @@ export default function HomePage() {
   },
 ];
 
-  const selectedProperties = [
-    {
-      image: "/bocawest.jpeg",
-      title: "Luxury Residential Community",
-      text: "Curated environments shaped by high standards, disciplined oversight, and long-term property value protection.",
-    },
-    {
-      image: "/environtowers2.jpeg",
-      title: "High-Rise Condominium Setting",
-      text: "Experience across larger condominium environments where visibility, consistency, and operational follow-through matter.",
-    },
-    {
-      image: "/hoapic2.jpg",
-      title: "HOA Community Environment",
-      text: "Board-focused support built around responsiveness, accountability, and a proactive management structure.",
-    },
-    {
-      image: "/condo.jpeg",
-      title: "South Florida Condominium Property",
-      text: "Real communities and real-world property experience informing the service model behind Stoutt Property Management.",
-    },
-  ];
 
-  const premiumCard =
-    "rounded-[2rem] border border-yellow-400/20 bg-white/[0.04] shadow-[0_0_0_1px_rgba(234,179,8,0.06),0_0_30px_rgba(234,179,8,0.10)] backdrop-blur-xl transition-all duration-300 hover:border-yellow-400/40 hover:bg-white/[0.07] hover:shadow-[0_0_0_1px_rgba(234,179,8,0.14),0_0_40px_rgba(234,179,8,0.18)]";
-
-  const premiumButton =
-    "rounded-full border border-yellow-400/30 bg-gradient-to-r from-yellow-300 to-amber-400 px-7 py-3.5 text-center text-sm font-semibold text-slate-950 shadow-[0_0_35px_rgba(234,179,8,0.22)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_0_45px_rgba(234,179,8,0.32)]";
-
-  const subtleButton =
-    "inline-flex items-center justify-center rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-white/80 transition hover:border-white/30 hover:bg-white/5";
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white">
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute left-1/2 top-0 h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-yellow-400/10 blur-3xl" />
-        <div className="absolute right-0 top-[20%] h-[420px] w-[420px] rounded-full bg-amber-300/5 blur-3xl" />
-        <div className="absolute bottom-[10%] left-0 h-[360px] w-[360px] rounded-full bg-white/5 blur-3xl" />
-      </div>
-
+    <div className="min-h-screen bg-[#080b17] text-white">
       <header className="sticky top-0 z-50 border-b border-white/10 bg-slate-950/70 backdrop-blur-xl">
   <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
     <a href="/" className="flex shrink-0 items-center">
@@ -249,829 +343,133 @@ className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border 
     </div>
   )}
 </header>
+      <main>
+        {/* 1. The first impression */}
+        <section id="intro" className={section+" bg-[radial-gradient(ellipse_at_top,rgba(234,179,8,0.13),transparent_70%)]"}>
+          <div className={wrap+" text-center"}>
+            <p className={label}>EXPERIENCED LEADERSHIP. INTELLIGENT TECHNOLOGY. PERSONAL SERVICE.</p>
+            <h1 className="mx-auto mt-6 max-w-6xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl lg:text-6xl">We Didn&apos;t Build Software to Start a Technology Company.<span className="mt-3 block text-[#f5cc42]">We Built It to Become a Better Management Company.</span></h1>
+            <p className="mx-auto mt-6 max-w-4xl text-lg leading-8 text-slate-300">Decades of real-world community association management experience. Proprietary intelligent technology. A management company built around the people, properties and communities entrusted to its care.</p>
+            <HeroGraphic/>
+            <Solution className="mx-auto mt-8 max-w-4xl border-t border-white/10 pt-8"><p className="text-xl font-semibold leading-relaxed sm:text-2xl">Exceptional Management Begins With a Better Operating Environment.</p></Solution>
+            <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row"><a href="/request-demo" className={btn}>Schedule Your Personal Demo</a><a href="/proposal" className={secondary}>Request a Proposal</a></div>
+          </div>
+        </section>
 
-      <main className="relative z-10">
-        <section className="mx-auto max-w-7xl px-5 pb-8 pt-12 sm:px-6 sm:pb-10 sm:pt-16 lg:px-8 lg:pb-12 lg:pt-20">
-          <div className="grid items-start gap-12 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
-            <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
-              <div className="mb-6 flex justify-center">
-                <div className="inline-flex max-w-[900px] justify-center rounded-full border border-yellow-400/20 bg-yellow-400/10 px-6 py-3">
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-yellow-200 sm:text-xs">
-                    Redefining Property Management Through Experience, Intelligent
-                    Systems and Being Proactive
-                  </span>
-                </div>
-              </div>
+        {/* 2. Historical experience */}
+        <section id="experience" className={section}>
+          <div className={wrap}>
+            <p className={label}>BUILT FROM REAL EXPERIENCE</p>
+            <h2 className={h+" mt-4"}>Technology Can Be Developed. Experience Must Be Earned.</h2>
+            <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-3">{stats.map(([value,title])=><article key={title} className={goldPanel+" p-5 text-center sm:p-8"}><p className="text-3xl font-bold text-[#f5cc42] sm:text-4xl">{value}</p><p className="mt-2 text-sm leading-6 text-slate-200 sm:text-base">{title}</p></article>)}</div>
+            <p className={center+" mt-8 "+body}>BOSai Software℠ was not created from theory. It was developed from the responsibilities, challenges and lessons of real community association management.</p>
+          </div>
+        </section>
 
-              <div className="mb-8 flex justify-center">
-                <img
-                  src="/logo.png"
-                  alt="Stoutt Property Management"
-                  className="h-48 w-auto object-contain sm:h-56 lg:h-64 xl:h-72"
-                />
-              </div>
-
-              <h1 className="max-w-5xl text-3xl font-semibold leading-[1.05] tracking-tight text-white sm:text-4xl md:text-5xl xl:text-6xl">
-  We didn't build software to start a technology company.
-  <span className="mt-4 block text-yellow-300">
-    We built it to become a better management company.
-  </span>
-</h1>
-
-<p className="mt-6 max-w-3xl text-base leading-8 text-white/70 sm:text-lg">
-  After more than 36 years serving community associations, we came to one unavoidable conclusion:
-  the industry's software wasn't keeping pace with the responsibilities
-  boards and managers now face. Rather than adapting our standards to fit
-  existing technology, we built <span className="text-yellow-300 font-semibold">
-  BOSai Software℠</span>—an intelligent operating system designed around the
-  real work of protecting communities. Today, Stoutt Property Management
-  combines experienced leadership with intelligent systems built from decades
-  of real-world community management.
-</p>
-
-              <div className="mt-10 grid w-full grid-cols-2 gap-4 sm:grid-cols-4">
-                {[
-                  ["82", "Associations Managed"],
-                  ["$500M+", "Assets Overseen"],
-                  ["20,000+", "Lives Impacted"],
-                  ["24/7", "Systems-Driven Response"],
-                ].map(([value, label]) => (
-                  <div key={label} className={`${premiumCard} p-5`}>
-                    <div className="text-2xl font-semibold text-yellow-300">
-                      {value}
-                    </div>
-                    <div className="mt-1 text-sm leading-6 text-yellow-100/90">
-                      {label}
-                    </div>
-                  </div>
-                ))}
-              </div>
+        {/* 3. Competitive difference */}
+        <section id="competitive-difference" className={section+" bg-[#0e121e]"}>
+          <div className={wrap}>
+            <p className={label}>THE INDUSTRY HAS CHANGED</p>
+            <h2 className={h+" mt-4"}>Your Management Company Should Have Changed With It.</h2>
+            <p className={center+" mt-6 "+body}>Today&apos;s association responsibilities require more than traditional administrative management.</p>
+            <div className="mx-auto mt-10 grid max-w-5xl gap-5 md:grid-cols-2">
+              {comparison.map(({heading,title,items,highlight})=><article key={title} className={(highlight?goldPanel:panel)+" p-6 sm:p-8"}><p className={"text-xs font-semibold tracking-widest "+(highlight?"text-[#f5cc42]":"text-slate-400")}>{heading}</p><h3 className="mt-3 text-2xl font-semibold">{title}</h3><ul className="mt-6 space-y-4">{items.map(item=><li key={item} className="flex items-center gap-3 border-b border-white/10 pb-4 last:border-0 last:pb-0"><span aria-hidden="true" className={"grid h-7 w-7 shrink-0 place-items-center rounded-full border "+(highlight?"border-[#bfa04c] text-[#f5cc42]":"border-slate-600 text-slate-400")}>{highlight?"✓":"−"}</span><span className={highlight?"text-white":"text-slate-300"}>{item}</span></li>)}</ul></article>)}
             </div>
+            <Solution className="mx-auto mt-9 max-w-4xl text-center"><p className="text-xl font-semibold leading-relaxed sm:text-2xl">Don&apos;t Simply Change Management Companies. Change Your Management Experience.</p></Solution>
+            <div className="mt-6 text-center"><a href="/why-switch" className={textLink}>Explore Why Switch →</a></div>
+          </div>
+        </section>
 
-            <div className="relative">
-              <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-yellow-400/10 to-transparent blur-2xl" />
-              <div className="relative flex flex-col items-center gap-4">
-                <div
-                  className={`${premiumCard} relative w-full p-6 shadow-[0_20px_80px_rgba(0,0,0,0.35)] sm:p-8`}
-                >
-                  <div className="rounded-[1.5rem] border border-yellow-400/15 bg-slate-900/85 p-6">
-                    <div className="mb-6 flex items-center justify-between">
-                      <div>
-                        <div className="text-sm font-medium uppercase tracking-[0.18em] text-yellow-300/85">
-                          Board Confidence Dashboard
-                        </div>
-                        <div className="mt-1 text-xl font-semibold text-yellow-200">
-                          Proactive. Responsive. Systems-Driven.
-                        </div>
-                      </div>
-                      <div className="h-3 w-3 rounded-full bg-yellow-300 shadow-[0_0_20px_rgba(253,224,71,0.7)]" />
-                    </div>
+        {/* 4. BOSai operating environment */}
+        <section id="bosai-advantage" className={section}>
+          <div className={wrap}>
+            <p className={label}>ONE CONNECTED OPERATING ENVIRONMENT</p>
+            <h2 className={h+" mt-4"}>Imagine Your Entire Community Working Together.</h2>
+            <div className="mt-8"><ConnectedGraphic/></div>
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{environments.map(([icon,title,description])=><article key={title} className={panel+" p-6"}><Icon name={icon} className="h-10 w-10 text-[#f5cc42]"/><h3 className="mt-4 text-xl font-semibold">{title}</h3><p className={"mt-3 "+body}>{description}</p></article>)}</div>
+            <Solution className="mx-auto mt-9 max-w-4xl text-center"><p className="text-xl font-semibold leading-relaxed sm:text-2xl">Different Responsibilities. Dedicated Environments. One Connected Community.</p></Solution>
+            <div className="mt-6 text-center"><a href="/services" className={textLink}>Explore Our Management Services →</a></div>
+          </div>
+        </section>
 
-                    <div className="space-y-4">
-                      {[
-                        "Faster communication and follow-through",
-                        "Missed items identified before they become problems",
-                        "Stronger collections at no extra charge",
-                        "A more responsive board-management relationship",
-                      ].map((item) => (
-                        <div
-                          key={item}
-                          className="flex items-start gap-3 rounded-2xl border border-yellow-400/15 bg-white/[0.04] p-4 shadow-[0_0_20px_rgba(234,179,8,0.06)]"
-                        >
-                          <div className="mt-1 h-2.5 w-2.5 rounded-full bg-yellow-300" />
-                          <p className="text-sm leading-7 text-yellow-100/90">
-                            {item}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
+        {/* 5. Solutions that matter */}
+        <section id="solutions" className={section+" bg-[#0e121e]"}>
+          <div className={wrap}>
+            <h2 className={h}>Real Community Challenges. Real Management Solutions.</h2>
+            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{solutions.map(([icon,title,description,href,link])=><article key={title} className={panel+" flex flex-col p-6 sm:p-8 transition hover:border-[#bfa04c]"}><Icon name={icon} className="h-10 w-10 text-[#f5cc42]"/><h3 className="mt-4 text-2xl font-semibold">{title}</h3><p className={"mt-3 "+body}>{description}</p><div className="mt-auto pt-6"><a href={href} className={textLink}>{link} →</a></div></article>)}</div>
+            <p className="mt-9 text-center text-xl font-semibold leading-relaxed sm:text-2xl">We Don&apos;t Just Describe Our Services.<span className="mt-2 block text-[#f5cc42]">We Demonstrate Our Solutions.</span></p>
+          </div>
+        </section>
 
-                    <div className="mt-6 rounded-2xl border border-yellow-400/25 bg-yellow-400/10 p-4 shadow-[0_0_24px_rgba(234,179,8,0.10)]">
-                      <p className="text-sm leading-7 text-yellow-100">
-                        Built for associations that want experienced leadership,
-                        better systems, and a management company that acts before
-                        small issues become expensive ones.
-                      </p>
-                    </div>
-                  </div>
-                </div>
+        {/* 6. Video experience */}
+        <section id="video-experience" className={section}>
+          <div className={wrap}>
+            <p className={label}>SEE THE DIFFERENCE FOR YOURSELF</p>
+            <h2 className={h+" mt-4"}>Don&apos;t Take Our Word for It. Experience It.</h2>
+            <p className={center+" mt-6 "+body}>Discover how experienced leadership and intelligent technology work together to support your community.</p>
+            <VideoGallery/>
+            <p className="mt-10 text-center text-xl font-semibold text-[#f5cc42] sm:text-2xl">Real Technology. Real Management. A Real Difference.</p>
+          </div>
+        </section>
 
-                <div className="relative -mt-3 flex w-full justify-center sm:-mt-4">
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="h-[260px] w-[260px] rounded-full bg-yellow-400/10 blur-3xl sm:h-[320px] sm:w-[320px]" />
-                  </div>
-
-                  <img
-                    src="/logo.png"
-                    alt="Stoutt Property Management"
-                    className="relative w-full max-w-[520px] object-contain sm:max-w-[580px] lg:max-w-[640px]"
-                  />
-                </div>
+        {/* 7. Founder and history */}
+        <section id="founder-story" className={section+" bg-[#0e121e]"}>
+          <div className={wrap}>
+            <p className={label}>LEADERSHIP THAT SHOWS UP</p>
+            <h2 className={h+" mt-4"}>Before There Was BOSai, There Were Decades of Responsibility.</h2>
+            <div className="mt-10 grid items-center gap-8 lg:grid-cols-2">
+              <div className={goldPanel+" overflow-hidden"}><img src="/cessna414.jpeg" alt="Founder flying to meetings" loading="lazy" decoding="async" className="max-h-[480px] w-full object-contain"/></div>
+              <div className="space-y-5">
+                <p className={body}>Following Hurricane Andrew, Glenn Stoutt assembled multidisciplinary professional teams to oversee more than $25 million in community restoration and remediation projects.</p>
+                <p className={body}>Decades later, following the Surfside condominium collapse, the changing responsibilities of Florida community associations reinforced the need for a more intelligent, organized and proactive management environment.</p>
+                <h3 className="text-2xl font-semibold leading-relaxed text-[#f5cc42] sm:text-3xl">Experience Taught Me That Protecting Communities Requires Better Tools.</h3>
+                <p className={body}>That experience became the foundation of BOSai Software℠.</p>
+                <div className="flex flex-wrap gap-4 pt-2"><a href="https://glennstoutt.com" target="_blank" rel="noopener noreferrer" className={btn}>Meet the Founder →</a><a href="https://www.glennstoutt.com/story.html" target="_blank" rel="noopener noreferrer" className={secondary}>Read Glenn&apos;s Story</a></div>
+                <a href="https://bosaisoftware.com" target="_blank" rel="noopener noreferrer" className={textLink}>Discover BOSai Software℠ →</a>
               </div>
             </div>
           </div>
         </section>
 
-        <section className="border-y border-yellow-400/10 bg-black/30 py-20 sm:py-24 lg:py-28">
-  <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-    <div className="grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
-      <div>
-        <div className="text-sm font-semibold uppercase tracking-[0.24em] text-yellow-300">
-          The BOSai℠ Legacy Library
-        </div>
-
-        <h2 className="mt-4 text-4xl font-semibold tracking-tight text-white sm:text-5xl">
-          Five volumes. One philosophy. Leadership before technology.
-        </h2>
-
-        <p className="mt-6 text-lg leading-8 text-white/70">
-          The BOSai℠ Legacy Library is a five-volume professional collection
-          documenting the leadership principles, operational frameworks,
-          financial intelligence systems, enterprise management models, and
-          legacy philosophy behind the BOSai℠ ecosystem.
-        </p>
-
-        <p className="mt-5 text-lg leading-8 text-white/70">
-          These volumes support the software, the service model, and the
-          management philosophy behind Stoutt Property Management.
-        </p>
-
-        <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-          <a href="/bosai-legacy-library" className={premiumButton}>
-            Explore The Library
-          </a>
-
-          <a
-            href="https://glennstoutt.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={subtleButton}
-          >
-            Visit Founder Site
-          </a>
-        </div>
-      </div>
-
-      <div className="relative">
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="h-[360px] w-[360px] rounded-full bg-yellow-400/10 blur-3xl" />
-        </div>
-
-        <div className="relative overflow-hidden rounded-[2rem] border border-yellow-400/20 bg-white/[0.04] p-5 shadow-[0_20px_80px_rgba(0,0,0,0.4)]">
-          <img
-            src="/5-vol-library.png"
-            alt="The BOSai Legacy Library Five Volume Set"
-            className="w-full rounded-[1.5rem] object-cover"
-          />
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-        <section className="border-y border-white/10 bg-white/[0.03] py-20 sm:py-24 lg:py-28">
-  <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-
-    <div className="grid gap-12 lg:grid-cols-[1fr_1.05fr] lg:items-center">
-
-      <div>
-        <div className="text-sm font-semibold uppercase tracking-[0.22em] text-yellow-300">
-          Alignment
-        </div>
-
-        <h2 className="mt-4 text-4xl font-semibold tracking-tight text-white sm:text-5xl">
-          Better educated boards make better governed communities.
-        </h2>
-
-        <p className="mt-6 text-lg leading-8 text-white/70">
-          Our Board Alignment Process helps boards understand fiduciary
-          responsibilities, improve decision-making, reduce friction,
-          and create stronger operational relationships before problems begin.
-        </p>
-
-        <p className="mt-5 text-lg leading-8 text-white/70">
-          This is not simply how we manage communities.
-          It is the philosophy behind how we help boards govern well.
-        </p>
-
-        <div className="mt-8">
-          <a
-            href="/alignment"
-            className="inline-flex items-center rounded-full bg-yellow-400 px-7 py-3.5 text-sm font-semibold text-slate-950 transition hover:bg-yellow-300"
-          >
-            Explore Our Board Alignment Process
-          </a>
-        </div>
-      </div>
-
-      <div className="rounded-[2rem] border border-yellow-400/20 bg-white/[0.04] p-8 sm:p-10">
-        <div className="grid gap-5">
-
-          {[
-            "Establish Responsibilities",
-            "Define Protection Protocols",
-            "Create Operational Alignment",
-            "Reduce Friction Before It Forms",
-            "Build Better Communities Through Better Governance",
-          ].map((item) => (
-            <div
-              key={item}
-              className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-yellow-100/90"
-            >
-              {item}
-            </div>
-          ))}
-
-        </div>
-      </div>
-
-    </div>
-
-  </div>
-</section>
-
-                      <section className="border-y border-yellow-400/10 bg-black/30 py-20 sm:py-24 lg:py-28">
-          <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-            <div className="mx-auto max-w-4xl text-center">
-              <div className="text-sm font-semibold uppercase tracking-[0.24em] text-yellow-300">
-                Why BOSai Software℠ Exists
-              </div>
-
-              <h2 className="mt-4 text-4xl font-semibold tracking-tight text-white sm:text-5xl">
-                Experience taught me that protecting communities requires more
-                than good intentions.
-              </h2>
-
-              <p className="mt-6 text-lg leading-8 text-white/70">
-                Following the tragic Surfside condominium collapse, community
-                association management changed forever. Today&apos;s boards and
-                managers are expected to navigate structural integrity reserve
-                studies, milestone inspections, engineering reports, reserve
-                funding, major restoration projects, insurance recovery, and an
-                ever-growing body of legislation designed to better protect
-                Florida&apos;s communities.
-              </p>
-
-              <p className="mt-5 text-lg leading-8 text-white/70">
-                Long before these issues became statewide priorities, Glenn
-                Stoutt had already spent years leading complex building
-                restoration, insurance recovery, engineering coordination, and
-                capital improvement projects for the communities under his care.
-              </p>
-            </div>
-
-            <div className="mt-12 grid gap-6 lg:grid-cols-3">
-              <div className={premiumCard + " p-7"}>
-                <div className="text-4xl font-semibold text-yellow-300">
-                  $25M+
-                </div>
-                <h3 className="mt-4 text-xl font-semibold text-white">
-                  Restoration Oversight
-                </h3>
-                <p className="mt-4 text-sm leading-7 text-yellow-100/90">
-                  Following Hurricane Andrew, Glenn assembled multidisciplinary
-                  teams of architects, engineers, contractors, consultants,
-                  attorneys, insurance specialists, and restoration
-                  professionals to oversee more than $25 million in building
-                  restoration and remediation projects.
-                </p>
-              </div>
-
-              <div className={premiumCard + " p-7"}>
-                <div className="text-4xl font-semibold text-yellow-300">
-                  36+
-                </div>
-                <h3 className="mt-4 text-xl font-semibold text-white">
-                  Years of Experience
-                </h3>
-                <p className="mt-4 text-sm leading-7 text-yellow-100/90">
-                  BOSai Software℠ was not created from theory. It was shaped by
-                  decades of hands-on property management, architectural
-                  understanding, construction awareness, and real community
-                  leadership.
-                </p>
-              </div>
-
-              <div className={premiumCard + " p-7"}>
-                <div className="text-4xl font-semibold text-yellow-300">
-                  BOSai℠
-                </div>
-                <h3 className="mt-4 text-xl font-semibold text-white">
-                  Built From the Work
-                </h3>
-                <p className="mt-4 text-sm leading-7 text-yellow-100/90">
-                  After meeting with many of the largest property management
-                  software companies several months ago, Glenn reached one
-                  conclusion: great managers should not have to adapt to
-                  software. Software should support the way exceptional
-                  management is actually performed.
-                </p>
-              </div>
-            </div>
-
-            <div className="mx-auto mt-12 max-w-5xl rounded-[2rem] border border-yellow-400/20 bg-yellow-400/10 p-8 text-center shadow-[0_0_40px_rgba(234,179,8,0.12)] sm:p-10">
-              <p className="text-2xl font-semibold leading-10 text-yellow-100 sm:text-3xl">
-                Great communities deserve software that performs as well as the
-                professionals entrusted to protect them.
-              </p>
-
-              <p className="mx-auto mt-6 max-w-3xl text-base leading-8 text-white/70">
-                BOSai Software℠ was created to support the real work of
-                protecting communities — bringing governance, communication,
-                financial transparency, engineering awareness, operational
-                workflows, and intelligent systems together in one environment.
-              </p>
-
-              <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
-                <a
-                  href="https://bosaisoftware.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={premiumButton}
-                >
-                  Discover Why BOSai Software Exists
-                </a>
-
-                <a
-                  href="https://www.glennstoutt.com/story.html"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={subtleButton}
-                >
-                  Read Glenn&apos;s Story
-                </a>
+        {/* 8. Legacy Library */}
+        <section id="legacy-library" className={section}>
+          <div className={wrap}>
+            <p className={label}>THE BOSai℠ LEGACY LIBRARY</p>
+            <h2 className={h+" mt-4"}>Five Volumes. One Philosophy.<span className="mt-2 block text-[#f5cc42]">Leadership Before Technology.</span></h2>
+            <div className="mx-auto mt-10 grid max-w-6xl items-center gap-8 lg:grid-cols-2">
+              <div className={goldPanel+" overflow-hidden p-3 sm:p-5"}><img src="/5-vol-library.png" alt="The BOSai Legacy Library Five Volume Set" loading="lazy" decoding="async" className="w-full rounded-xl object-contain"/></div>
+              <div className="space-y-5 text-center lg:text-left">
+                <p className={body}>The leadership principles, operational frameworks, financial intelligence, enterprise management models and legacy philosophy behind the BOSai ecosystem.</p>
+                <h3 className="text-2xl font-semibold leading-relaxed">Our Technology Has a Foundation. Our Management Has a Philosophy.</h3>
+                <a href="/bosai-legacy-library" className={btn}>Explore the Legacy Library →</a>
               </div>
             </div>
           </div>
         </section>
 
-        <section className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-          <div className="grid gap-6 lg:grid-cols-3">
-            {[
-              {
-                title: "Hands-On Leadership",
-                text: "Experienced oversight, stronger accountability, and a more direct relationship with your board.",
-              },
-              {
-                title: "Intelligent Systems",
-                text: "Technology that accelerates communication, tracking, follow-up, and operational clarity.",
-              },
-              {
-                title: "Proactive Management",
-                text: "A management approach built to identify issues early and keep communities moving forward.",
-              },
-            ].map((item) => (
-              <div
-                key={item.title}
-                className={`${premiumCard} bg-gradient-to-b from-white/8 to-white/[0.03] p-7`}
-              >
-                <h3 className="text-2xl font-semibold text-yellow-300">
-                  {item.title}
-                </h3>
-                <p className="mt-4 text-base leading-8 text-yellow-100/90">
-                  {item.text}
-                </p>
-                <a
-                  href="/services"
-                  className="mt-6 inline-flex text-sm font-semibold text-yellow-300 transition-all duration-300 hover:text-yellow-200"
-                >
-                  Explore
-                </a>
-              </div>
-            ))}
+        {/* 9. Selected properties */}
+        <section id="community-experience" className={section+" bg-[#0e121e]"}>
+          <div className={wrap}>
+            <p className={label}>THE COMMUNITIES BEHIND THE EXPERIENCE</p>
+            <h2 className={h+" mt-4"}>Real Properties. Real Responsibilities. Real Experience.</h2>
+            <div className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">{properties.map(([image,title])=><article key={title} className={panel+" group overflow-hidden"}><div className="overflow-hidden"><img src={image} alt={title} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105"/></div><h3 className="p-5 text-lg font-semibold">{title}</h3></article>)}</div>
+            <p className={center+" mt-8 "+body}>The real-world community environments that shaped the experience, operating discipline and professional standards behind Stoutt Property Management℠.</p>
+            <div className="mt-6 text-center"><a href="/coverage" className={textLink}>Explore Our Coverage →</a></div>
           </div>
         </section>
 
-        <section className="mx-auto max-w-7xl px-5 pb-16 pt-8 sm:px-6 sm:pb-20 lg:px-8 lg:pb-24">
-          <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="h-[320px] w-[320px] rounded-full bg-yellow-400/10 blur-3xl" />
-              </div>
-
-              <div className="overflow-hidden rounded-[2rem] border border-white/10 shadow-[0_0_40px_rgba(0,0,0,0.4)]">
-                <img
-                  src="/cessna414.jpeg"
-                  alt="Founder flying to meetings"
-                  className="h-[420px] w-full object-cover object-[75%_center] sm:object-[65%_center] transition duration-700 hover:scale-105"
-                />
-              </div>
-            </div>
-
-            <div>
-              <div className="text-sm font-semibold uppercase tracking-[0.24em] text-yellow-300">
-                Founder-led
-              </div>
-
-              <h2 className="mt-4 text-3xl font-semibold text-white sm:text-4xl">
-                Leadership that shows up.
-              </h2>
-
-              <p className="mt-5 text-base leading-8 text-white/70">
-                Stoutt Property Management is built on hands-on leadership,
-                discipline, and a level of accountability that boards can rely
-                on. This is not a layered corporate structure — it is direct,
-                experienced oversight backed by systems designed to execute.
-              </p>
-
-              <p className="mt-4 text-base leading-8 text-white/70">
-                When service matters, responsiveness is not limited by distance —
-                it is driven by commitment.
-              </p>
-
-              <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-                <a
-                  href="https://glennstoutt.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center rounded-full bg-yellow-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-yellow-300"
-                >
-                  Meet the Founder
-                </a>
-
-                <a
-                  href="/proposal"
-                  className="inline-flex items-center justify-center rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-white/80 transition hover:border-white/30 hover:bg-white/5"
-                >
-                  Request a Proposal
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="border-y border-yellow-400/10 bg-black/30 py-24 sm:py-28 lg:py-32">
-  <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-
-    <div className="mx-auto max-w-5xl text-center">
-
-      <div className="text-sm font-semibold uppercase tracking-[0.24em] text-yellow-300">
-        Why I Built BOSai Software℠
-      </div>
-
-      <h2 className="mt-5 text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-6xl">
-        Experience taught me that protecting communities requires
-        better tools.
-      </h2>
-
-      <p className="mt-8 text-xl leading-9 text-white/70">
-        Following the tragic Surfside condominium collapse,
-        community association management entered an entirely new era.
-        Boards and property managers are now expected to navigate
-        structural integrity reserve studies (SIRS), milestone inspections,
-        engineering reports, reserve funding, insurance recovery,
-        major restoration projects, and an ever-growing body of legislation
-        designed to better protect Florida's communities.
-      </p>
-
-    </div>
-
-    <div className="mt-20 grid gap-8 lg:grid-cols-3">
-
-      <div className={premiumCard + " p-8"}>
-
-        <div className="text-5xl font-semibold text-yellow-300">
-          $25M+
-        </div>
-
-        <h3 className="mt-5 text-2xl font-semibold text-white">
-          Restoration Leadership
-        </h3>
-
-        <p className="mt-5 text-base leading-8 text-yellow-100/90">
-          Following Hurricane Andrew, Glenn Stoutt assembled architects,
-          engineers, contractors, consultants, attorneys,
-          insurance specialists and restoration professionals to oversee
-          more than $25 million in community restoration and remediation
-          projects.
-        </p>
-
-      </div>
-
-      <div className={premiumCard + " p-8"}>
-
-        <div className="text-5xl font-semibold text-yellow-300">
-          36+
-        </div>
-
-        <h3 className="mt-5 text-2xl font-semibold text-white">
-          Years Serving Communities
-        </h3>
-
-        <p className="mt-5 text-base leading-8 text-yellow-100/90">
-          Long before today's legislation,
-          Glenn had already spent decades working with construction,
-          architecture, engineering, landscape design,
-          restoration, insurance recovery,
-          budgeting and operational leadership throughout South Florida.
-        </p>
-
-      </div>
-
-      <div className={premiumCard + " p-8"}>
-
-        <div className="text-5xl font-semibold text-yellow-300">
-          BOSai℠
-        </div>
-
-        <h3 className="mt-5 text-2xl font-semibold text-white">
-          Built From Experience
-        </h3>
-
-        <p className="mt-5 text-base leading-8 text-yellow-100/90">
-          Several months ago Glenn met with many of the largest property
-          management software companies in America.
-          After countless demonstrations he reached one conclusion:
-          the software expected great managers to adapt to technology
-          instead of technology adapting to great management.
-        </p>
-
-      </div>
-
-    </div>
-
-    <div className="mx-auto mt-20 max-w-6xl rounded-[2rem] border border-yellow-400/20 bg-gradient-to-b from-yellow-400/10 to-transparent p-10 text-center shadow-[0_0_50px_rgba(234,179,8,0.15)]">
-
-      <h3 className="text-3xl font-semibold leading-tight text-yellow-200 sm:text-4xl">
-        Great communities deserve software that performs
-        as well as the professionals entrusted to protect them.
-      </h3>
-
-      <p className="mx-auto mt-8 max-w-4xl text-lg leading-9 text-white/70">
-
-        BOSai Software℠ was never intended to become another property
-        management platform.
-
-        It was created as an intelligent operating system built around
-        the real work of protecting communities —
-        bringing governance, communication,
-        financial transparency, engineering awareness,
-        operational excellence and artificial intelligence together
-        into one integrated environment.
-
-      </p>
-
-      <p className="mx-auto mt-8 max-w-4xl text-lg leading-9 text-white/70">
-
-        Today, Stoutt Property Management uses BOSai Software℠ every day
-        because it reflects the same philosophy that has guided our company
-        for more than three decades:
-
-      </p>
-
-      <div className="mt-10 flex flex-wrap justify-center gap-4">
-
-        {[
-          "Integrity",
-          "Preparation",
-          "Transparency",
-          "Communication",
-          "Accountability",
-          "Leadership",
-        ].map((item) => (
-
-          <div
-            key={item}
-            className="rounded-full border border-yellow-400/25 bg-yellow-400/10 px-6 py-3 text-sm font-semibold tracking-wide text-yellow-100"
-          >
-            {item}
-          </div>
-
-        ))}
-
-      </div>
-
-      <div className="mt-14 flex flex-col justify-center gap-5 sm:flex-row">
-
-        <a
-          href="https://bosaisoftware.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          className={premiumButton}
-        >
-          Discover BOSai Software℠
-        </a>
-
-        <a
-          href="https://www.glennstoutt.com/story.html"
-          target="_blank"
-          rel="noopener noreferrer"
-          className={subtleButton}
-        >
-          Read Glenn's Story
-        </a>
-
-      </div>
-
-    </div>
-
-  </div>
-</section>
-
-            <section className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
-  <div className="mx-auto max-w-4xl text-center">
-    <div className="text-sm font-semibold uppercase tracking-[0.24em] text-yellow-300">
-      The Industry Changed
-    </div>
-
-    <h2 className="mt-5 text-4xl font-semibold tracking-tight text-white sm:text-5xl">
-      Property management is no longer just property management.
-    </h2>
-
-    <p className="mt-6 text-lg leading-8 text-white/70">
-      Florida boards now face a new level of responsibility. SIRS, milestone
-      inspections, reserve funding, engineering coordination, insurance recovery,
-      owner communication, and long-term asset protection require a more
-      informed, proactive, systems-driven management model.
-    </p>
-  </div>
-
-  <div className="mt-14 grid gap-6 lg:grid-cols-2">
-    <div className="rounded-[2rem] border border-white/10 bg-white/[0.04] p-8">
-      <div className="text-sm font-semibold uppercase tracking-[0.22em] text-white/45">
-        Yesterday
-      </div>
-
-      <h3 className="mt-4 text-3xl font-semibold text-white">
-        Traditional Property Management
-      </h3>
-
-      <div className="mt-8 space-y-4">
-        {[
-          "Reactive response after issues appear",
-          "Disconnected communication between boards, managers, vendors, and owners",
-          "Limited visibility into long-term risk",
-          "Software used mainly for records, billing, and basic communication",
-          "Major projects handled outside the normal management workflow",
-        ].map((item) => (
-          <div
-            key={item}
-            className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-sm leading-7 text-white/65"
-          >
-            {item}
-          </div>
-        ))}
-      </div>
-    </div>
-
-    <div className="rounded-[2rem] border border-yellow-400/25 bg-yellow-400/10 p-8 shadow-[0_0_40px_rgba(234,179,8,0.12)]">
-      <div className="text-sm font-semibold uppercase tracking-[0.22em] text-yellow-300">
-        Today
-      </div>
-
-      <h3 className="mt-4 text-3xl font-semibold text-yellow-100">
-        Modern Community Stewardship
-      </h3>
-
-      <div className="mt-8 space-y-4">
-        {[
-          "Proactive issue identification before small problems become major ones",
-          "Integrated communication between boards, managers, homeowners, vendors, and advisors",
-          "Awareness of SIRS, milestone inspections, reserve planning, and structural obligations",
-          "Intelligent systems that support governance, financial transparency, and accountability",
-          "Major projects tracked as part of the community's operating environment",
-        ].map((item) => (
-          <div
-            key={item}
-            className="rounded-2xl border border-yellow-400/20 bg-slate-950/40 p-5 text-sm leading-7 text-yellow-100/90"
-          >
-            {item}
-          </div>
-        ))}
-      </div>
-    </div>
-  </div>
-
-  <div className="mx-auto mt-14 max-w-5xl rounded-[2rem] border border-yellow-400/20 bg-gradient-to-b from-white/[0.06] to-white/[0.02] p-8 text-center sm:p-10">
-    <h3 className="text-3xl font-semibold leading-tight text-white sm:text-4xl">
-      This is why Stoutt Property Management operates differently.
-    </h3>
-
-    <p className="mx-auto mt-6 max-w-3xl text-lg leading-9 text-white/70">
-      The industry has changed, and communities deserve a management company
-      built for that new reality — experienced leadership supported by
-      intelligent systems, disciplined follow-through, and a deeper understanding
-      of what boards are now responsible to protect.
-    </p>
-
-    <div className="mt-9 flex flex-col justify-center gap-4 sm:flex-row">
-      <a href="/proposal" className={premiumButton}>
-        Request a Proposal
-      </a>
-
-      <a href="/alignment" className={subtleButton}>
-        Explore Board Alignment
-      </a>
-    </div>
-  </div>
-</section>
-
-                <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-6 sm:pb-20 lg:px-8 lg:pb-24">
-          <div className="flex items-end justify-between gap-6">
-            <div className="max-w-3xl">
-              <div className="text-sm font-semibold uppercase tracking-[0.24em] text-yellow-300">
-                Selected properties
-              </div>
-
-              <h2 className="mt-4 text-3xl font-semibold text-white sm:text-4xl">
-                Curated examples of real property environments behind the standard.
-              </h2>
-
-              <p className="mt-5 text-base leading-8 text-white/70">
-                A controlled glimpse into the types of communities and property settings
-                that have shaped the operating discipline behind Stoutt Property Management.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-            {selectedProperties.map((property) => (
-              <div
-                key={property.title}
-                className="group overflow-hidden rounded-[2rem] border border-white/10 bg-white/5 transition duration-300 hover:-translate-y-1 hover:border-yellow-300/40 hover:bg-white/[0.07] hover:shadow-[0_0_30px_rgba(250,204,21,0.12)]"
-              >
-                <div className="overflow-hidden">
-                  <img
-                    src={property.image}
-                    alt={property.title}
-                    className="h-[240px] w-full object-cover transition duration-700 group-hover:scale-105"
-                  />
-                </div>
-
-                <div className="p-5">
-                  <h3 className="text-lg font-semibold text-white transition group-hover:text-yellow-200">
-                    {property.title}
-                  </h3>
-
-                  <p className="mt-3 text-sm leading-7 text-white/70 transition group-hover:text-yellow-100/90">
-                    {property.text}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-10 flex flex-col gap-4 sm:flex-row">
-            <a href="/proposal" className={premiumButton}>
-              Request a Proposal
-            </a>
-
-            <a href="/admin-login" className={subtleButton}>
-              Homeowner Access
-            </a>
-          </div>
-        </section>
-
-        <section className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-          <div
-            className={`${premiumCard} p-8 shadow-[0_20px_80px_rgba(0,0,0,0.35)] sm:p-10 lg:p-12`}
-          >
-            <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
-              <div className="max-w-3xl">
-                <div className="text-sm font-semibold uppercase tracking-[0.24em] text-yellow-300/80">
-                  Next step
-                </div>
-
-                <h2 className="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-                  If your community is ready for a more responsive management
-                  partner, let’s talk.
-                </h2>
-
-                <p className="mt-5 text-base leading-8 text-yellow-100/90 sm:text-lg">
-                  Request a proposal and start the conversation with a company
-                  built for stronger service, better systems, and long-term
-                  stewardship.
-                </p>
-              </div>
-
-              <div className="flex flex-col gap-4 sm:flex-row lg:flex-col">
-                <a href="/proposal" className={premiumButton}>
-                  Request a Proposal
-                </a>
-
-                <a href="/admin-login" className={subtleButton}>
-                  Homeowner Access
-                </a>
-              </div>
-            </div>
+        {/* 10. Closing invitation */}
+        <section id="next-step" className={section+" bg-[radial-gradient(ellipse_at_bottom,rgba(234,179,8,0.13),transparent_70%)]"}>
+          <div className={wrap+" text-center"}>
+            <p className={label}>YOUR COMMUNITY DESERVES MORE</p>
+            <h2 className={h+" mx-auto mt-4 max-w-5xl"}>What If Your Management Company Was Everything You Always Wanted It to Be?</h2>
+            <p className={center+" mt-6 "+body}>Experienced. Accessible. Proactive. Accountable. Supported by intelligent technology designed around the real responsibilities of protecting your community.</p>
+            <Solution className={goldPanel+" mx-auto mt-10 max-w-4xl p-7 sm:p-10"}><div className="space-y-3 text-2xl font-semibold leading-relaxed sm:text-3xl"><p>Stop Managing Your Management Company.</p><p>Start Leading Your Community.</p><p className="text-[#f5cc42]">We&apos;ll Take Care of the Management.</p></div></Solution>
+            <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row"><a href="/request-demo" className={btn}>Schedule Your Personal Demonstration</a><a href="/proposal" className={secondary}>Request a Proposal</a></div>
+            <div className="mx-auto mt-10 max-w-3xl border-t border-white/10 pt-8"><p className="text-xl font-semibold">Stoutt Property Management℠</p><p className="mt-2 font-medium text-[#f5cc42]">Powered by BOSai Software℠</p><p className="mt-4 text-sm text-slate-300">Experience. Intelligence. Integrity. Leadership.</p></div>
           </div>
         </section>
       </main>
     </div>
   );
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
