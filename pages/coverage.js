@@ -9,7 +9,6 @@ const videos = [
   { id: "v5", title: "The Homeowner Experience", description: "Intelligent technology combined with personal service.", video: AWS + "V5+-+SPM+The+Homeowner+Experience.mp4", thumbnail: AWS + "V5+-+The+Homeowner+Experience.png" },
 ];
 const photos = {
-  hero: {src:"https://upload.wikimedia.org/wikipedia/commons/d/d5/Fort_Lauderdale_Coastal_Aerial_%2815026184519%29.jpg", alt:"Aerial view of the Fort Lauderdale coastline, Broward County", author:"formulanone", source:"https://commons.wikimedia.org/wiki/File:Fort_Lauderdale_Coastal_Aerial_(15026184519).jpg", license:"CC BY-SA 2.0", licenseUrl:"https://creativecommons.org/licenses/by-sa/2.0/"},
   broward: {src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Fort_Lauderdale_Intracoastal_Waterway_Aerial_%2830575885012%29.jpg/1280px-Fort_Lauderdale_Intracoastal_Waterway_Aerial_%2830575885012%29.jpg", alt:"Fort Lauderdale Intracoastal Waterway from above", author:"formulanone", source:"https://commons.wikimedia.org/wiki/File:Fort_Lauderdale_Intracoastal_Waterway_Aerial_(30575885012).jpg", license:"CC BY-SA 2.0", licenseUrl:"https://creativecommons.org/licenses/by-sa/2.0/"},
   miami: {src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Brickell_skyline_2012.jpg/1280px-Brickell_skyline_2012.jpg", alt:"Miami Brickell skyline from the Rickenbacker Causeway", author:"Daniel Christensen", source:"https://commons.wikimedia.org/wiki/File:Brickell_skyline_2012.jpg", license:"Public domain", licenseUrl:null},
   palm: {src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Palm_Beach%2C_Florida.jpg/1280px-Palm_Beach%2C_Florida.jpg", alt:"Aerial view of Palm Beach and its waterfront", author:"Quintin Soloviev", source:"https://commons.wikimedia.org/wiki/File:Palm_Beach,_Florida.jpg", license:"CC BY 4.0", licenseUrl:"https://creativecommons.org/licenses/by/4.0/"},
@@ -83,11 +82,10 @@ function Solution({ children, className = "", title = "The SPM Solution" }) {
 
 const textLink = "inline-flex items-center text-sm font-semibold text-[#f5cc42] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yellow-300";
 
-function Photo({photo,eager=false}) {
+function Photo({photo}) {
   const [failed,setFailed]=useState(false);
   return <figure className="overflow-hidden bg-[#151824]">
-    <img src={failed?"/condo.jpeg":photo.src} alt={failed?"Condominium community exterior":photo.alt} loading={eager?"eager":"lazy"} decoding="async" className="aspect-video w-full object-cover" onError={()=>setFailed(true)}/>
-    {!failed&&<figcaption className="px-3 py-2 text-left text-xs leading-relaxed text-slate-400">Photo: <a className="underline" href={photo.source} target="_blank" rel="noopener noreferrer">{photo.author}</a> via Wikimedia Commons · {photo.licenseUrl?<a className="underline" href={photo.licenseUrl} target="_blank" rel="noopener noreferrer">{photo.license}</a>:photo.license} · cropped for display</figcaption>}
+    <img src={failed?"/condo.jpeg":photo.src} alt={failed?"Condominium community exterior":photo.alt} loading="lazy" decoding="async" className="aspect-video w-full object-cover" onError={()=>setFailed(true)}/>
   </figure>;
 }
 
@@ -136,7 +134,6 @@ export default function CoveragePage() {
           <p className={label}>SOUTH FLORIDA COMMUNITY ASSOCIATION MANAGEMENT</p>
           <h1 className="mx-auto mt-6 max-w-5xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl lg:text-6xl">Local Experience.<span className="mt-2 block text-[#f5cc42]">Intelligent Management.</span><span className="mt-2 block">Stronger Communities.</span></h1>
           <p className="mx-auto mt-6 max-w-4xl text-lg leading-8 text-slate-300">Stoutt Property Management℠ brings decades of South Florida community association experience together with proprietary intelligent technology designed to support better governance, stronger accountability and more responsive management.</p>
-          <div className="mx-auto mt-8 max-w-5xl"><Photo photo={photos.hero} eager/></div>
           <div className="mx-auto mt-9 grid max-w-3xl grid-cols-3 gap-3 sm:gap-6">{[["pin","Local Knowledge"],["network","Intelligent Systems"],["shield","Professional Oversight"]].map(([icon,title])=><div key={title} className="flex min-w-0 flex-col items-center"><span className="grid h-20 w-20 place-items-center rounded-full border border-[#bfa04c] bg-[#151824] text-[#f5cc42] sm:h-24 sm:w-24"><Icon name={icon} className="h-9 w-9 sm:h-11 sm:w-11"/></span><p className="mt-4 text-sm font-semibold sm:text-lg">{title}</p></div>)}</div>
           <Solution className={goldPanel+" mx-auto mt-9 max-w-4xl p-6 sm:p-8"}><p className="text-xl font-semibold leading-relaxed sm:text-2xl">The advantages of intelligent technology. The commitment of local management.</p></Solution>
           <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row"><a href="#counties" className={btn}>Explore Our Coverage</a><a href="/request-demo" className={secondary}>Schedule a Demo</a></div>
@@ -228,6 +225,14 @@ export default function CoveragePage() {
         </div>
       </section>
     </main>
+    <footer className="mx-auto max-w-7xl px-4 py-5 text-slate-400 sm:px-6 lg:px-8">
+      <details className="text-xs leading-relaxed">
+        <summary className="cursor-pointer w-fit hover:text-white">Photo credits</summary>
+        <ul className="mt-3 space-y-2">
+          {counties.map(({name,photo})=><li key={name}>{name}: <a className="underline" href={photo.source} target="_blank" rel="noopener noreferrer">{photo.alt} — {photo.author}</a> via Wikimedia Commons · {photo.licenseUrl?<a className="underline" href={photo.licenseUrl} target="_blank" rel="noopener noreferrer">{photo.license}</a>:photo.license} · cropped for display</li>)}
+        </ul>
+      </details>
+    </footer>
     <StickyMobileCTA/>
   </div>;
 }
