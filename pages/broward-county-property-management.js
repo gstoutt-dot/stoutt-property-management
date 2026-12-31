@@ -1,232 +1,226 @@
+import { useState } from "react";
 import SiteHeader from "../components/SiteHeader";
 import StickyMobileCTA from "../components/StickyMobileCTA";
 
+const AWS = "https://stoutt-property-management.s3.us-east-1.amazonaws.com/";
+const videos = [
+  {id:"v3",title:"Proactive Community Management",description:"Identifying priorities and organizing management responsibilities.",video:AWS+"V3+-+SPM+Proactive+Community+Management.mp4",thumbnail:AWS+"SPM_V3_Thumbnail.jpg"},
+  {id:"v6",title:"Financial Intelligence and Responsible Stewardship",description:"Supporting informed financial oversight.",video:AWS+"V6+-+SPM+Financial+Intelligence+and+Responsible+Stewardship.mp4",thumbnail:AWS+"V6+-+Financial+Intelligence+and+Responsible+Stewardship.png"},
+  {id:"v7",title:"Engineering Awareness and Long-Term Asset Protection",description:"Protecting communities through awareness and coordinated professional oversight.",video:AWS+"V7+-+SPM+Engineering+Awareness+and+Long+Term+Asset+Protection.mp4",thumbnail:AWS+"V7+-+THUMBNAIL+-+Engineering+Awareness+and+Asset+Protection.png"},
+];
+const stats = [["82","Associations Managed"],["$500M+","Assets Overseen"],["20,000+","Lives Impacted"],["$25M+","Restoration Oversight"]];
+const cities = [
+  ["Weston","Intelligent management for HOA and condominium communities that value organized operations and responsive personal service.","/weston-hoa-condo-property-management"],
+  ["Miramar","Proactive community management supported by documented responsibilities and professional accountability.","/miramar-hoa-condo-property-management"],
+  ["Pompano Beach","Condominium management with engineering awareness, financial intelligence and long-term asset protection.","/pompano-beach-condo-property-management"],
+  ["Coconut Creek","Connected association management designed to support communication, maintenance and financial oversight.","/coconut-creek-hoa-condo-property-management"],
+  ["Tamarac","Experienced leadership focused on operational efficiency, responsible stewardship and community continuity.","/tamarac-hoa-condo-property-management"],
+  ["Coral Springs","Board-focused governance support, proactive management and accessible financial information.","/coral-springs"],
+  ["Hallandale Beach","Personal management service combined with intelligent technology, professional oversight and asset protection.","/hallandale-beach"],
+];
+const communityTypes = [
+  ["building","Condominium Associations",["Engineering and structural awareness","Reserve planning support","Maintenance and restoration oversight","Financial transparency"]],
+  ["houses","Homeowners Associations",["Community maintenance","Documented architectural approvals","Homeowner communication","Board governance support"]],
+];
+const environments = [
+  ["users","Board Operating Environment","Informed governance and accessible association information."],
+  ["message","Homeowner Operating Environment","Intelligent assistance with access to personal management service."],
+  ["clipboard","Management Operating Environment","Organized operations, responsibilities and follow-through."],
+  ["chart","BOSai Accounting℠","Accessible financial information and informed oversight."],
+];
+const problems = [
+  ["Unanswered communications","Ava AI, organized communications and access to professional management."],
+  ["Repeated maintenance follow-ups","Organized work orders, vendor coordination and documented progress."],
+  ["Limited financial visibility","BOSai Accounting℠ and accessible financial intelligence."],
+  ["Inconsistent collections","Structured collections coordination and statutory deadline controls, at no additional charge to the association, subject to the management agreement and applicable law."],
+  ["Board decisions without results","Organized responsibilities and documented management execution."],
+  ["Loss of association knowledge","Preservation of community information and operational continuity."],
+];
+const icons = {
+  houses: "M2 11l6-5 6 5v10H3V11 M6 21v-6h4v6 M12 8l4-4 6 5v12h-8 M17 21v-6h3v6 M2 21h20",
+  check: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M7 12l3 3 7-7",
+  minus: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M7 12h10",
+  pin: "M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z M12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6",
+  building: "M3 21h18 M6 21V3h12v18 M9 7h1 M14 7h1 M9 11h1 M14 11h1 M9 15h1 M14 15h1 M10 21v-3h4v3",
+  storm: "M7 16H6a4 4 0 0 1-1-8 6 6 0 0 1 11-2 5 5 0 0 1 2 10h-2 M13 12l-4 6h4l-2 4",
+  users: "M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2 M16 4a4 4 0 0 1 0 8 M21 21v-2a4 4 0 0 0-3-4 M9.5 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8",
+  network: "M9 2h6v6H9z M2 16h6v6H2z M16 16h6v6h-6z M12 8v4 M5 16v-4h14v4",
+  shield: "M12 2 21 6v6c0 5-4 8-9 10-5-2-9-5-9-10V6z M7 12l3 3 7-7",
+  mail: "M3 5h18v14H3z M3 6l9 7 9-7",
+  clipboard: "M8 5H5v16h14V5h-3 M9 3h6v4H9z M8 12h8 M8 16h8",
+  wallet: "M20 8V5H5a2 2 0 0 0-2 2v12h18V8H5 M21 12h-5v4h5",
+  wrench: "M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 13l-3-3z",
+  clock: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M12 6v6l4 2",
+  message: "M21 11.5a8.5 8.5 0 0 1-8.5 8.5H3l1.5-4A8.5 8.5 0 1 1 21 11.5z M8 12h.01 M12 12h.01 M16 12h.01",
+  chart: "M3 3v18h18 M6 16l5-5 4 3 6-8 M16 6h5v5",
+  database: "M3 6a9 4 0 1 0 18 0 9 4 0 1 0-18 0 M3 6v12a9 4 0 0 0 18 0V6 M3 12a9 4 0 0 0 18 0",
+  folder: "M3 5h7l2 3h9v12H3z M3 11h18",
+  settings: "M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.6 5.6l2.1 2.1 M16.3 16.3l2.1 2.1 M5.6 18.4l2.1-2.1 M16.3 7.7l2.1-2.1 M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10",
+  help: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M9 8a3 3 0 1 1 4 3c-1 1-1 2-1 3 M12 17h.01",
+};
+
+function Icon({ name, className = "h-8 w-8" }) {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={className}><path d={icons[name]}/></svg>;
+}
+
+const section = "border-b border-white/10 px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24";
+const wrap = "mx-auto max-w-7xl";
+const h = "text-center text-3xl font-semibold leading-tight text-white sm:text-4xl lg:text-5xl";
+const body = "text-base leading-7 text-slate-300 sm:leading-8";
+const center = "mx-auto max-w-3xl text-center";
+const label = "text-center text-xs font-semibold tracking-widest text-[#f5cc42] sm:text-sm";
+const panel = "rounded-2xl border border-white/10 bg-[#151824]";
+const goldPanel = "rounded-2xl border border-[#bfa04c] bg-[#151824]";
+const solution = "font-semibold text-[#f5cc42]";
+const btn = "inline-flex items-center justify-center rounded-full bg-[#f5cc42] px-6 py-3.5 text-center text-sm font-semibold text-slate-950 transition hover:bg-yellow-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yellow-300";
+const secondary = "inline-flex items-center justify-center rounded-full border border-white/30 px-6 py-3.5 text-center text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yellow-300";
+
+function Solution({ children, className = "", title = "The SPM Solution" }) {
+  return <div className={className}><p className={solution}>{title}</p><div className="mt-3 text-white">{children}</div></div>;
+}
+
+
+const textLink = "inline-flex items-center text-sm font-semibold text-[#f5cc42] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yellow-300";
+
+function ConnectedGraphic() {
+  const nodes=[{x:300,y:43,a:"Board Members"},{x:105,y:165,a:"Homeowners"},{x:495,y:165,a:"Management"},{x:300,y:287,a:"Financial Teams"}];
+  return <svg viewBox="0 0 600 332" role="img" aria-label="BOSai Intelligence connects governance, homeowner service, management operations and financial oversight." className="mx-auto h-auto w-full max-w-3xl">
+    {nodes.map(n=><path key={n.a} d={`M300 165 L${n.x} ${n.y}`} stroke="#bfa04c" strokeWidth="2" fill="none"/>)}
+    <circle cx="300" cy="165" r="82" fill="#f5cc42"/>
+    <text x="300" y="157" fontSize="34" fontWeight="700" fill="#080b17" textAnchor="middle">BOSai</text>
+    <text x="300" y="185" fontSize="20" fontWeight="600" fill="#080b17" textAnchor="middle">Intelligence℠</text>
+    {nodes.map(n=><g key={n.a}><rect x={n.x-96} y={n.y-36} width="192" height="72" rx="12" fill="#151824" stroke="#bfa04c"/><text x={n.x} y={n.y+6} fill="#fff" fontSize="19" fontWeight="600" textAnchor="middle">{n.a}</text></g>)}
+  </svg>;
+}
+
+function VideoGallery() {
+  const [playing,setPlaying] = useState(null);
+  const [failed,setFailed] = useState(null);
+  const start = id=>{setFailed(null);setPlaying(id);};
+  return <div className="mt-10 grid gap-6 lg:grid-cols-3">
+    {videos.map(item=><article key={item.id} id={"broward-video-"+item.id} className={panel+" flex flex-col overflow-hidden"}>
+      {playing===item.id?<div className="aspect-video bg-black"><video key={item.id} src={item.video} poster={item.thumbnail} controls autoPlay playsInline preload="metadata" aria-label={item.title} className="h-full w-full" onError={()=>setFailed(item.id)}/></div>:
+      <button type="button" aria-label={"Watch "+item.title} onClick={()=>start(item.id)} className="group relative block aspect-video w-full overflow-hidden bg-[#1c2130] focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-300">
+        <img src={item.thumbnail} alt={item.title} loading="lazy" decoding="async" className="h-full w-full object-contain"/>
+        <span aria-hidden="true" className="absolute inset-0 grid place-items-center bg-black/10 transition group-hover:bg-black/25"><span className="grid h-14 w-14 place-items-center rounded-full bg-[#f5cc42] text-slate-950 shadow-lg transition group-hover:scale-110"><svg viewBox="0 0 24 24" fill="currentColor" className="ml-1 h-7 w-7"><path d="M6 3 21 12 6 21z"/></svg></span></span>
+      </button>}
+      <div className="flex flex-1 flex-col p-6">
+        <p className="text-xs font-semibold uppercase tracking-widest text-[#eac34b]">{item.id}</p>
+        <h3 className="mt-3 text-xl font-semibold leading-tight">{item.title}</h3>
+        <p className={"mt-3 "+body}>{item.description}</p>
+        <div className="mt-auto flex flex-wrap items-center gap-3 pt-5">
+          {playing===item.id?<button type="button" onClick={()=>{setPlaying(null);setFailed(null);}} className={secondary}>Close video</button>:<button type="button" onClick={()=>start(item.id)} className="text-sm font-semibold text-[#f5cc42] hover:underline">▶ Watch presentation</button>}
+          {failed===item.id && <a className="text-sm text-[#f5cc42] underline" href={item.video} target="_blank" rel="noreferrer">Open video directly</a>}
+        </div>
+      </div>
+    </article>)}
+  </div>;
+}
+
 export default function BrowardCountyPropertyManagement() {
-  const cities = [
-    {
-      href: "/weston-hoa-condo-property-management",
-      title: "Weston",
-      desc: "HOA and condominium management built around responsiveness, operational control, and board communication.",
-    },
-    {
-      href: "/miramar-hoa-condo-property-management",
-      title: "Miramar",
-      desc: "Proactive property management for communities seeking better structure, stronger follow-through, and improved service.",
-    },
-    {
-      href: "/pompano-beach-condo-property-management",
-      title: "Pompano Beach",
-      desc: "Focused management support for associations that want stronger oversight, better vendor coordination, and consistency.",
-    },
-    {
-      href: "/coconut-creek-hoa-condo-property-management",
-      title: "Coconut Creek",
-      desc: "Systems-driven association management with attention to communication, maintenance follow-up, and financial stability.",
-    },
-    {
-      href: "/tamarac-hoa-condo-property-management",
-      title: "Tamarac",
-      desc: "Management services designed to help boards operate more efficiently and protect the long-term health of the community.",
-    },
-    {
-      href: "/coral-springs",
-      title: "Coral Springs",
-      desc: "Proactive HOA and condominium management for communities that want stronger operations, better communication, and better financial control.",
-    },
-    {
-      href: "/hallandale-beach",
-      title: "Hallandale Beach",
-      desc: "High-touch HOA and condo management for communities that expect better follow-up, better systems, and a more proactive management company.",
-    },
-  ];
+  return <div className="min-h-screen bg-[#080b17] pb-24 text-white lg:pb-0">
+    <SiteHeader/>
+    <main>
+      {/* 1. Broward introduction */}
+      <section className={section+" bg-[radial-gradient(ellipse_at_top,rgba(234,179,8,0.13),transparent_70%)]"}>
+        <div className={wrap+" text-center"}>
+          <p className={label}>BROWARD COUNTY HOA &amp; CONDOMINIUM MANAGEMENT</p>
+          <h1 className="mx-auto mt-6 max-w-6xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl lg:text-6xl">Your Community. Our Primary Market.<span className="mt-3 block text-[#f5cc42]">An Entirely Different Management Experience.</span></h1>
+          <p className="mx-auto mt-6 max-w-4xl text-lg leading-8 text-slate-300">Stoutt Property Management℠ combines decades of South Florida experience, personal management service and proprietary intelligent technology to support the communities of Broward County.</p>
+          <div className="mx-auto mt-10 grid max-w-3xl grid-cols-3 gap-3 sm:gap-6">{[["pin","Local Experience"],["network","BOSai Intelligence℠"],["users","Personal Management"]].map(([icon,title])=><div key={title} className="flex min-w-0 flex-col items-center"><span className="grid h-20 w-20 place-items-center rounded-full border border-[#bfa04c] bg-[#151824] text-[#f5cc42] sm:h-28 sm:w-28"><Icon name={icon} className="h-9 w-9 sm:h-12 sm:w-12"/></span><p className="mt-4 break-words text-sm font-semibold leading-6 sm:text-lg">{title}</p></div>)}</div>
+          <Solution className={goldPanel+" mx-auto mt-10 max-w-4xl p-6 text-center sm:p-8"}><p className="text-xl font-semibold leading-relaxed sm:text-2xl">Locally Focused. Professionally Managed. Intelligently Connected.</p></Solution>
+          <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row"><a href="#cities" className={btn}>Explore Our Broward Communities</a><a href="/request-demo" className={secondary}>Schedule a Demo</a></div>
+        </div>
+      </section>
 
-  const strengths = [
-    "Proactive communication",
-    "Hands-on leadership",
-    "Operational follow-through",
-    "Stronger collections focus",
-    "Better vendor oversight",
-    "Relationship-driven board support",
-  ];
+      {/* 2. Experience */}
+      <section className={section}>
+        <div className={wrap}>
+          <p className={label}>EXPERIENCE THAT MAKES A DIFFERENCE</p>
+          <h2 className={h+" mt-4"}>Real Experience. Real Responsibility.</h2>
+          <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">{stats.map(([value,title])=><article key={title} className={goldPanel+" p-5 text-center sm:p-7"}><p className="text-3xl font-bold text-[#f5cc42] sm:text-4xl">{value}</p><p className="mt-2 text-sm leading-6 text-slate-200 sm:text-base">{title}</p></article>)}</div>
+          <p className={center+" mt-8 "+body}>The professional experience that shaped our management philosophy also shaped the development of BOSai Software℠.</p>
+        </div>
+      </section>
 
-  const primaryBtn =
-    "inline-flex items-center justify-center rounded-full bg-yellow-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-yellow-300";
+      {/* 3. City links */}
+      <section id="cities" className={section+" scroll-mt-48 bg-[#0e121e]"}>
+        <div className={wrap}>
+          <p className={label}>OUR BROWARD COUNTY MARKETS</p>
+          <h2 className={h+" mt-4"}>Seven Communities. One Exceptional Management Standard.</h2>
+          <p className={center+" mt-6 "+body}>Explore how the SPM management model can support your association in your local community.</p>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{cities.map(([title,description,href],i)=><a key={title} href={href} className={panel+" group flex flex-col p-6 transition hover:-translate-y-1 hover:border-[#bfa04c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yellow-300 sm:p-7 "+(i===6?"lg:col-start-2":"")}><Icon name="pin" className="h-8 w-8 text-[#f5cc42]"/><h3 className="mt-4 text-2xl font-semibold group-hover:text-[#f5cc42]">{title}</h3><p className={"mt-3 "+body}>{description}</p><p className="mt-auto pt-6 text-sm font-semibold text-[#f5cc42]">Explore {title} →</p></a>)}</div>
+        </div>
+      </section>
 
-  const secondaryBtn =
-    "inline-flex items-center justify-center rounded-full border border-white/20 px-6 py-3 text-sm font-semibold text-white transition hover:border-white/40 hover:bg-white/5";
+      {/* 4. Different community responsibilities */}
+      <section className={section}>
+        <div className={wrap}>
+          <p className={label}>UNDERSTANDING BROWARD COMMUNITIES</p>
+          <h2 className={h+" mt-4"}>Different Communities. Different Responsibilities.</h2>
+          <p className={center+" mt-6 "+body}>From coastal condominiums to residential homeowners associations, every community has its own operational priorities, financial responsibilities and governance requirements.</p>
+          <div className="mx-auto mt-10 grid max-w-5xl gap-5 md:grid-cols-2">{communityTypes.map(([icon,title,items])=><article key={title} className={panel+" p-6 sm:p-8"}><Icon name={icon} className="h-12 w-12 text-[#f5cc42]"/><h3 className="mt-5 text-2xl font-semibold">{title}</h3><ul className="mt-6 space-y-4">{items.map(item=><li key={item} className="flex items-start gap-3 text-slate-200"><Icon name="check" className="mt-0.5 h-5 w-5 shrink-0 text-[#f5cc42]"/><span>{item}</span></li>)}</ul></article>)}</div>
+          <Solution className={goldPanel+" mx-auto mt-9 max-w-5xl p-6 text-center sm:p-8"}><p className="text-xl font-semibold leading-relaxed sm:text-2xl">Management Designed Around Your Community. Not the Limitations of Your Management Software.</p></Solution>
+        </div>
+      </section>
 
-  return (
-    <div className="min-h-screen bg-slate-950 pb-24 text-white lg:pb-0">
-      <SiteHeader />
+      {/* 5. BOSai Advantage */}
+      <section className={section+" bg-[#0e121e]"}>
+        <div className={wrap}>
+          <p className={label}>THE BOSai ADVANTAGE</p>
+          <h2 className={h+" mt-4"}>Your Entire Community. One Intelligent Operating Environment.</h2>
+          <div className="mt-8"><ConnectedGraphic/></div>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{environments.map(([icon,title,text])=><article key={title} className={panel+" p-6"}><Icon name={icon} className="h-10 w-10 text-[#f5cc42]"/><h3 className="mt-4 text-xl font-semibold text-[#f5cc42]">{title}</h3><p className={"mt-3 "+body}>{text}</p></article>)}</div>
+          <Solution className="mx-auto mt-9 max-w-5xl text-center"><p className="text-xl font-semibold leading-relaxed sm:text-2xl">Technology That Gives Management More Time to Personally Manage Your Community.</p></Solution>
+        </div>
+      </section>
 
-      <main>
-        {/* HERO */}
-        <section className="relative overflow-hidden border-b border-white/10">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(250,204,21,0.10),transparent_28%),radial-gradient(circle_at_bottom_right,rgba(255,255,255,0.05),transparent_24%)]" />
-          <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-            <div className="grid gap-12 lg:grid-cols-[1.12fr_0.88fr] lg:items-end">
-              <div className="max-w-4xl">
-                <div className="inline-flex rounded-full border border-yellow-400/25 bg-yellow-400/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.22em] text-yellow-300">
-                  Broward County
-                </div>
+      {/* 6. Problems and solutions */}
+      <section className={section}>
+        <div className={wrap}>
+          <p className={label}>WHY BROWARD BOARDS CONSIDER A CHANGE</p>
+          <h2 className={h+" mt-4"}>Management Problems Deserve Management Solutions.</h2>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{problems.map(([problem,answer])=><article key={problem} className={panel+" flex flex-col overflow-hidden"}><div className="flex items-center gap-3 p-5 sm:p-6"><Icon name="minus" className="h-6 w-6 shrink-0 text-slate-400"/><h3 className="text-lg font-semibold text-slate-200">{problem}</h3></div><div className="flex flex-1 items-start gap-3 border-t border-white/10 bg-[#11151f] p-5 sm:p-6"><Icon name="check" className="h-6 w-6 shrink-0 text-[#f5cc42]"/><div><p className="text-xs font-semibold tracking-wide text-[#f5cc42]">THE SPM SOLUTION</p><p className="mt-3 leading-7 text-slate-100">{answer}</p></div></div></article>)}</div>
+          <p className="mx-auto mt-10 max-w-4xl text-center text-xl font-semibold leading-relaxed text-[#f5cc42] sm:text-2xl">Don&apos;t Change Management Companies Only to Experience the Same Problems.</p>
+          <div className="mt-6 text-center"><a href="/why-switch" className={textLink}>Discover Why Boards Switch →</a></div>
+        </div>
+      </section>
 
-                <h1 className="mt-6 text-4xl font-semibold leading-tight text-white sm:text-5xl lg:text-6xl">
-                  Broward County Property Management
-                </h1>
+      {/* 7. Video experience */}
+      <section id="broward-videos" className={section+" bg-[#0e121e]"}>
+        <div className={wrap}>
+          <p className={label}>THE SPM / BOSai VIDEO EXPERIENCE</p>
+          <h2 className={h+" mt-4"}>See What Makes Our Management Different.</h2>
+          <p className={center+" mt-6 "+body}>Experience the management philosophy, financial intelligence and asset protection principles behind the SPM management model.</p>
+          <VideoGallery/>
+        </div>
+      </section>
 
-                <p className="mt-6 max-w-3xl text-lg leading-8 text-white/70 sm:text-xl">
-                  Stoutt Property Management provides proactive HOA and
-                  condominium management services throughout Broward County with
-                  a focus on stronger communication, better follow-through,
-                  financial discipline, and long-term community stability.
-                </p>
+      {/* 8. Commitment */}
+      <section className={section}>
+        <div className={wrap}>
+          <p className={label}>OUR COMMITMENT TO BROWARD COUNTY</p>
+          <h2 className={h+" mt-4"}>Local Relationships. Professional Accountability. Long-Term Stewardship.</h2>
+          <p className={center+" mt-6 "+body}>Broward County is our primary service concentration. Our growth is intentional, with a commitment to personal relationships, responsive service, professional oversight and the long-term interests of the communities entrusted to our care.</p>
+          <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">{["Board Education","Personal Service","Proactive Oversight","Intelligent Technology"].map(item=><article key={item} className={panel+" p-5 text-center sm:p-7"}><Icon name="check" className="mx-auto h-9 w-9 text-[#f5cc42]"/><p className="mt-4 font-semibold">{item}</p></article>)}</div>
+        </div>
+      </section>
 
-                <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-                  <a href="/proposal" className={primaryBtn}>
-                    Request a Proposal
-                  </a>
-                  <a href="/coverage" className={secondaryBtn}>
-                    Back to Coverage
-                  </a>
-                </div>
-              </div>
-
-              <div className="rounded-[2rem] border border-white/10 bg-white/5 p-8 backdrop-blur-sm">
-                <div className="text-sm font-semibold uppercase tracking-[0.18em] text-yellow-300">
-                  Broward County focus
-                </div>
-                <ul className="mt-6 space-y-4 text-sm leading-7 text-white/75">
-                  <li className="border-b border-white/10 pb-4">
-                    Primary service concentration for Stoutt Property Management
-                  </li>
-                  <li className="border-b border-white/10 pb-4">
-                    Ideal for condominium and HOA boards seeking stronger response
-                  </li>
-                  <li className="border-b border-white/10 pb-4">
-                    Built around proactive oversight and systems-driven service
-                  </li>
-                  <li>
-                    Supported by city-level pages for deeper local coverage
-                  </li>
-                </ul>
-              </div>
-            </div>
+      {/* 9. Closing invitation */}
+      <section className={section+" bg-[radial-gradient(ellipse_at_bottom,rgba(234,179,8,0.12),transparent_70%)]"}>
+        <div className={wrap}>
+          <div className={goldPanel+" p-6 text-center sm:p-10 lg:p-14"}>
+            <p className={label}>YOUR BROWARD COUNTY COMMUNITY</p>
+            <h2 className={h+" mt-4"}>Imagine What Your Community Could Become With the Right Management Partner.</h2>
+            <p className={center+" mt-6 "+body}>Let us demonstrate how experienced leadership, personal service and BOSai Software℠ can work together to support your association.</p>
+            <p className="mt-8 text-xl font-semibold text-[#f5cc42] sm:text-2xl">The SPM Difference Is the SPM Solution.</p>
+            <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row"><a href="/request-demo" className={btn}>Schedule Your Personal Demonstration</a><a href="/proposal" className={secondary}>Request a Proposal</a></div>
+            <div className="mt-6"><a href="/coverage" className={textLink}>← Back to South Florida Coverage</a></div>
+            <div className="mx-auto mt-10 max-w-3xl border-t border-white/10 pt-8"><p className="text-xl font-semibold text-[#f5cc42]">Stoutt Property Management℠</p><p className="mt-2 font-medium">Powered by BOSai Software℠</p></div>
           </div>
-        </section>
-
-        {/* CITY GRID */}
-        <section className="py-16 sm:py-20 lg:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-3xl text-center mx-auto">
-              <div className="text-sm font-semibold uppercase tracking-[0.18em] text-yellow-300">
-                Featured Broward County Cities
-              </div>
-              <h2 className="mt-4 text-3xl font-semibold text-white sm:text-4xl">
-                Explore Our Broward Community Pages
-              </h2>
-              <p className="mt-5 text-base leading-8 text-white/70">
-                Each city page is designed to connect with associations looking
-                for a more responsive, disciplined, and proactive management
-                partner.
-              </p>
-            </div>
-
-            <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-              {cities.map((city) => (
-                <a
-                  key={city.href}
-                  href={city.href}
-                  className="group rounded-[2rem] border border-white/10 bg-white/[0.04] p-7 transition duration-300 hover:-translate-y-1 hover:border-yellow-300/40 hover:bg-white/[0.07] hover:shadow-[0_0_30px_rgba(250,204,21,0.12)]"
-                >
-                  <div className="mb-3 flex items-center justify-between gap-4">
-                    <h3 className="text-xl font-semibold text-white transition group-hover:text-yellow-200">
-                      {city.title}
-                    </h3>
-                    <span className="text-yellow-300 transition duration-300 group-hover:translate-x-1 group-hover:text-yellow-200">
-                      →
-                    </span>
-                  </div>
-                  <p className="text-sm leading-7 text-white/70 transition group-hover:text-yellow-100/90">
-                    {city.desc}
-                  </p>
-                </a>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* WHY COMMUNITIES SWITCH */}
-        <section className="border-y border-white/10 bg-white/[0.03] py-16 sm:py-20 lg:py-24">
-          <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-            <div className="rounded-[2rem] border border-white/10 bg-white/[0.04] p-8">
-              <div className="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-yellow-300">
-                Why communities switch
-              </div>
-              <h2 className="mb-4 text-2xl font-semibold text-white sm:text-3xl">
-                Boards are looking for more than basic management.
-              </h2>
-              <p className="mb-4 leading-8 text-white/70">
-                Many associations begin looking for a new management company
-                when communication weakens, follow-through becomes
-                inconsistent, collections slow down, and problems are handled
-                too late instead of early.
-              </p>
-              <p className="leading-8 text-white/70">
-                Over time, that affects confidence, operations, and the
-                financial health of the community. Stoutt Property Management
-                is built for associations that want a more disciplined,
-                hands-on, and proactive management partner.
-              </p>
-            </div>
-
-            <div className="rounded-[2rem] border border-white/10 bg-white/[0.04] p-8">
-              <h3 className="mb-5 text-xl font-semibold text-white">
-                What Stoutt brings
-              </h3>
-              <div className="grid gap-4">
-                {strengths.map((item) => (
-                  <div
-                    key={item}
-                    className="rounded-[1.5rem] border border-white/10 bg-white/5 p-4 text-sm leading-7 text-white/80 transition duration-300 hover:-translate-y-1 hover:border-yellow-300/40 hover:bg-white/[0.07] hover:text-yellow-200 hover:shadow-[0_0_26px_rgba(250,204,21,0.10)]"
-                  >
-                    {item}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* CTA */}
-        <section className="py-16 sm:py-20 lg:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="rounded-[2rem] border border-yellow-400/20 bg-yellow-400/10 p-10 text-center md:p-14">
-              <div className="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-yellow-300">
-                Next step
-              </div>
-              <h2 className="mb-4 text-3xl font-semibold text-white sm:text-4xl">
-                Let’s talk about your Broward County community.
-              </h2>
-              <p className="mx-auto mb-8 max-w-2xl leading-8 text-white/75">
-                If your association is exploring a change, we can review your
-                current structure, identify weak points, and show you what a
-                stronger management approach can look like.
-              </p>
-
-              <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-                <a href="/proposal" className={primaryBtn}>
-                  Request a Proposal
-                </a>
-                <a href="/proposal" className={secondaryBtn}>
-                  Schedule a Consultation
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <StickyMobileCTA />
-    </div>
-  );
+        </div>
+      </section>
+    </main>
+    <StickyMobileCTA/>
+  </div>;
 }
