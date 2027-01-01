@@ -434,10 +434,24 @@ async function getLedgerEntries({ associationId, balance }) {
 }
 
 export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store, private");
   if (!["GET", "POST"].includes(req.method)) {
     return res.status(405).json({
       success: false,
       error: "Method not allowed",
+    });
+  }
+
+  // SEC-005B: fail closed until authenticated homeowner/account identity mapping is verified.
+  // The previous lookup is retained for the reviewed SEC-006 restoration; no runtime bypass.
+  const financialAccessPendingIdentityVerification = true;
+  if (financialAccessPendingIdentityVerification) {
+    return res.status(200).json({
+      success: false,
+      verified: false,
+      needs_management_follow_up: true,
+      ava_accounting_response: "For your privacy, I cannot provide account balances until identity verification is completed. Please contact management for assistance.",
+      error: "Financial account information is temporarily unavailable pending identity verification.",
     });
   }
 
