@@ -1,18 +1,5 @@
 import { supabaseAdmin } from "../../../lib/supabaseAdmin";
-
-const DEFAULT_ASSOCIATION_ID = "622aaf96-ae1c-4f98-b0b2-00cc9178c2a2";
-
-function cleanText(value) {
-  return String(value || "").trim();
-}
-
-function normalizeComparable(value) {
-  return cleanText(value).toLowerCase();
-}
-
-function normalizePhone(value) {
-  return String(value || "").replace(/\D/g, "");
-}
+import { financialSelector, authorizeFinancialSession, getAuthorizedFinancialAccount, scopedFinancialLedger, issueFinancialPhoneCode, consumeFinancialPhoneCode } from "../../../lib/ownerFinancialAuthorization";
 
 function money(value) {
   return Number(value || 0);
@@ -23,15 +10,6 @@ function formatMoney(value) {
     style: "currency",
     currency: "USD",
   });
-}
-
-function namesMatch(a, b) {
-  const left = normalizeComparable(a);
-  const right = normalizeComparable(b);
-
-  if (!left || !right) return false;
-
-  return left === right || left.includes(right) || right.includes(left);
 }
 
 function classifyLedgerEntry(entry) {
@@ -219,220 +197,6 @@ function buildAvaAccountingMessage(balance, ledgerSummary, verification) {
   return parts.join(" ");
 }
 
-function buildUnverifiedMessage() {
-  return (
-    "For security purposes, I need to verify the homeowner before providing private account information. " +
-    "Please provide your unit number and your name, email address, or phone number associated with the account."
-  );
-}
-
-async function getAccessRecords({ associationId, unitNumber }) {
-  let query = supabaseAdmin
-    .from("owner_access_provisioning_records")
-    .select("*")
-    .eq("association_id", associationId);
-
-  if (unitNumber) {
-    query = query.eq("unit_number", unitNumber);
-  }
-
-  const { data, error } = await query;
-
-  return {
-    records: !error && Array.isArray(data) ? data : [],
-    error,
-  };
-}
-
-async function getBalanceRecords({ associationId, unitNumber }) {
-  let query = supabaseAdmin
-    .from("owner_account_balances")
-    .select("*")
-    .eq("association_id", associationId);
-
-  if (unitNumber) {
-    query = query.eq("unit_number", unitNumber);
-  }
-
-  const { data, error } = await query;
-
-  return {
-    records: !error && Array.isArray(data) ? data : [],
-    error,
-  };
-}
-
-async function getIdentityLinks({ associationId, unitNumber }) {
-  let query = supabaseAdmin
-    .from("accounting_identity_links")
-    .select("*")
-    .eq("association_id", associationId);
-
-  if (unitNumber) {
-    query = query.eq("unit_number", unitNumber);
-  }
-
-  const { data, error } = await query;
-
-  return {
-    records: !error && Array.isArray(data) ? data : [],
-    error,
-  };
-}
-
-function findVerifiedRecord({
-  accessRecords,
-  balanceRecords,
-  identityLinks,
-  callerName,
-  callerEmail,
-  callerPhone,
-}) {
-  const cleanEmail = normalizeComparable(callerEmail);
-  const cleanPhone = normalizePhone(callerPhone);
-  const cleanName = cleanText(callerName);
-
-  const allCandidates = [
-    ...accessRecords.map((record) => ({
-      source: "owner_access_provisioning_records",
-      owner_user_id: record.owner_user_id,
-      unit_number: record.unit_number,
-      owner_name: record.owner_name,
-      owner_email: record.owner_email,
-      owner_phone: record.owner_phone,
-      record,
-    })),
-
-    ...balanceRecords.map((record) => ({
-      source: "owner_account_balances",
-      owner_user_id: record.owner_user_id,
-      unit_number: record.unit_number,
-      owner_name: record.owner_name,
-      owner_email: record.owner_email,
-      owner_phone: record.owner_phone,
-      record,
-    })),
-
-    ...identityLinks.map((record) => ({
-      source: "accounting_identity_links",
-      owner_user_id: record.owner_user_id,
-      unit_number: record.unit_number,
-      owner_name: record.quickbooks_customer_display_name,
-      owner_email: record.owner_email,
-      owner_phone: record.owner_phone,
-      record,
-    })),
-  ];
-
-  const emailMatch = allCandidates.find((candidate) => {
-    const candidateEmail = normalizeComparable(candidate.owner_email);
-    return cleanEmail && candidateEmail && candidateEmail === cleanEmail;
-  });
-
-  if (emailMatch) {
-    return {
-      verified: true,
-      verifiedBy: "email address",
-      candidate: emailMatch,
-    };
-  }
-
-  const phoneMatch = allCandidates.find((candidate) => {
-    const candidatePhone = normalizePhone(candidate.owner_phone);
-
-    if (!cleanPhone || !candidatePhone) return false;
-
-    return (
-      candidatePhone === cleanPhone ||
-      candidatePhone.endsWith(cleanPhone) ||
-      cleanPhone.endsWith(candidatePhone)
-    );
-  });
-
-  if (phoneMatch) {
-    return {
-      verified: true,
-      verifiedBy: "phone number",
-      candidate: phoneMatch,
-    };
-  }
-
-  const nameMatch = allCandidates.find((candidate) =>
-    namesMatch(candidate.owner_name, cleanName)
-  );
-
-  if (nameMatch) {
-    return {
-      verified: true,
-      verifiedBy: "name and unit number",
-      candidate: nameMatch,
-    };
-  }
-
-  return {
-    verified: false,
-    verifiedBy: null,
-    candidate: null,
-  };
-}
-
-async function findOwnerBalance({ associationId, unitNumber, ownerUserId }) {
-  let balance = null;
-  let balanceError = null;
-
-  if (ownerUserId) {
-    const result = await supabaseAdmin
-      .from("owner_account_balances")
-      .select("*")
-      .eq("association_id", associationId)
-      .eq("owner_user_id", ownerUserId)
-      .maybeSingle();
-
-    balance = result.data;
-    balanceError = result.error;
-  }
-
-  if (!balance && unitNumber) {
-    const result = await supabaseAdmin
-      .from("owner_account_balances")
-      .select("*")
-      .eq("association_id", associationId)
-      .eq("unit_number", unitNumber)
-      .maybeSingle();
-
-    balance = result.data;
-    balanceError = result.error;
-  }
-
-  return {
-    balance,
-    balanceError,
-  };
-}
-
-async function getLedgerEntries({ associationId, balance }) {
-  let ledgerQuery = supabaseAdmin
-    .from("owner_account_ledger_entries")
-    .select(
-      "transaction_type,transaction_date,due_date,description,memo,charge_amount,payment_amount,credit_amount,open_balance,status,source,synced_at"
-    )
-    .eq("association_id", associationId)
-    .order("transaction_date", { ascending: false });
-
-  if (balance.unit_number) {
-    ledgerQuery = ledgerQuery.eq("unit_number", balance.unit_number);
-  } else if (balance.owner_user_id) {
-    ledgerQuery = ledgerQuery.eq("owner_user_id", balance.owner_user_id);
-  }
-
-  const { data, error } = await ledgerQuery;
-
-  return {
-    ledgerEntries: !error && Array.isArray(data) ? data : [],
-    ledgerError: error,
-  };
-}
-
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store, private");
   if (!["GET", "POST"].includes(req.method)) {
@@ -442,144 +206,29 @@ export default async function handler(req, res) {
     });
   }
 
-  // SEC-005B: fail closed until authenticated homeowner/account identity mapping is verified.
-  // The previous lookup is retained for the reviewed SEC-006 restoration; no runtime bypass.
-  const financialAccessPendingIdentityVerification = true;
-  if (financialAccessPendingIdentityVerification) {
-    return res.status(200).json({
-      success: false,
-      verified: false,
-      needs_management_follow_up: true,
-      ava_accounting_response: "For your privacy, I cannot provide account balances until identity verification is completed. Please contact management for assistance.",
-      error: "Financial account information is temporarily unavailable pending identity verification.",
-    });
-  }
-
   try {
     const source = req.method === "GET" ? req.query || {} : req.body || {};
-
-    const associationId =
-      cleanText(source.associationId) ||
-      cleanText(source.association_id) ||
-      DEFAULT_ASSOCIATION_ID;
-
-    const unitNumber =
-      cleanText(source.unitNumber) ||
-      cleanText(source.unit_number) ||
-      "";
-
-    const callerName =
-      cleanText(source.callerName) ||
-      cleanText(source.caller_name) ||
-      cleanText(source.ownerName) ||
-      "";
-
-    const callerEmail =
-      cleanText(source.callerEmail) ||
-      cleanText(source.caller_email) ||
-      cleanText(source.ownerEmail) ||
-      "";
-
-    const callerPhone =
-      cleanText(source.callerPhone) ||
-      cleanText(source.caller_phone) ||
-      cleanText(source.phone) ||
-      "";
-
-    if (!unitNumber) {
-      return res.status(200).json({
-        success: false,
-        verified: false,
-        needs_verification: true,
-        ava_accounting_response:
-          "I can help with that. For security purposes, may I please have your unit number first?",
-      });
+    const selector = financialSelector(source);
+    let auth = selector && await authorizeFinancialSession(req, selector);
+    if (source.action === "issue_phone_code") {
+      if (req.method !== "POST" || !auth || !await getAuthorizedFinancialAccount(auth.grant))
+        return res.status(403).json({success:false,error:"Verified financial access is required."});
+      return res.status(200).json({success:true,...await issueFinancialPhoneCode(auth)});
     }
-
-    if (!callerName && !callerEmail && !callerPhone) {
-      return res.status(200).json({
-        success: false,
-        verified: false,
-        needs_verification: true,
-        ava_accounting_response:
-          "Thank you. For security purposes, may I also have your name, email address, or phone number associated with the account?",
-      });
-    }
-
-    const { records: accessRecords, error: accessError } =
-      await getAccessRecords({
-        associationId,
-        unitNumber,
-      });
-
-    const { records: balanceRecords, error: balanceRecordError } =
-      await getBalanceRecords({
-        associationId,
-        unitNumber,
-      });
-
-    const { records: identityLinks, error: identityError } =
-      await getIdentityLinks({
-        associationId,
-        unitNumber,
-      });
-
-    if (accessError) {
-      console.warn("Ava access records lookup warning:", accessError);
-    }
-
-    if (balanceRecordError) {
-      console.warn("Ava balance records lookup warning:", balanceRecordError);
-    }
-
-    if (identityError) {
-      console.warn("Ava identity links lookup warning:", identityError);
-    }
-
-    const verification = findVerifiedRecord({
-      accessRecords,
-      balanceRecords,
-      identityLinks,
-      callerName,
-      callerEmail,
-      callerPhone,
+    if (!auth && req.method === "POST" && selector)
+      auth = await consumeFinancialPhoneCode(source, selector);
+    const account = auth && await getAuthorizedFinancialAccount(auth.grant);
+    if (!account) return res.status(200).json({
+      success:false,verified:false,needs_management_follow_up:true,
+      ava_accounting_response:"For your privacy, please sign in to your homeowner portal and obtain a one-time financial verification code, or contact management for assistance."
     });
-
-    if (!verification.verified) {
-      return res.status(200).json({
-        success: false,
-        verified: false,
-        needs_verification: true,
-        ava_accounting_response: buildUnverifiedMessage(),
-      });
-    }
-
-    const ownerUserId = verification.candidate?.owner_user_id || null;
-
-    const { balance, balanceError } = await findOwnerBalance({
-      associationId,
-      unitNumber:
-        verification.candidate?.unit_number ||
-        unitNumber,
-      ownerUserId,
-    });
-
-    if (balanceError || !balance) {
-      return res.status(200).json({
-        success: false,
-        verified: true,
-        needs_management_follow_up: true,
-        ava_accounting_response:
-          "I verified the homeowner information, but I could not locate the account balance details. I’ll make sure our management team reviews the account and follows up directly.",
-        details: balanceError?.message || null,
-      });
-    }
-
-    const { ledgerEntries, ledgerError } = await getLedgerEntries({
-      associationId,
-      balance,
-    });
-
+    const {balance} = account;
+    const associationId = auth.grant.association_id;
+    const callerName = balance.owner_name;
+    const verification = { verifiedBy: auth.sessionId ? "verified homeowner session" : "one-time financial verification code" };
+    const {data, error:ledgerError} = await scopedFinancialLedger(auth.grant,
+      "transaction_type,transaction_date,due_date,description,memo,charge_amount,payment_amount,credit_amount,open_balance,status,source,synced_at");
+    const ledgerEntries = !ledgerError && Array.isArray(data) ? data : [];
     const ledgerSummary = buildLedgerSummary(ledgerEntries);
 
     const resolvedCurrentBalance = money(balance.current_balance);
@@ -672,7 +321,7 @@ Manager Follow Up Recommended If:
           verifiedBy: verification.verifiedBy,
         }
       ),
-      ledger_error: ledgerError ? ledgerError.message : null,
+      ledger_error: ledgerError ? "Unable to load ledger." : null,
     });
   } catch (error) {
     console.error("Ava owner balance API failed:", error);
@@ -680,7 +329,7 @@ Manager Follow Up Recommended If:
     return res.status(500).json({
       success: false,
       verified: false,
-      error: error?.message || "Unexpected Ava owner balance error.",
+      error: "Unable to access account information.",
       ava_accounting_response:
         "I’m sorry, but I could not access the account information right now. I’ll make sure management follows up directly.",
     });

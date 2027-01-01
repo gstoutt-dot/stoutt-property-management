@@ -1,3 +1,4 @@
+import { ownerFinancialFetch } from "../../lib/ownerFinancialFetch";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -74,7 +75,7 @@ const [loadError, setLoadError] = useState("");
           resolvedOwnerProfile.owner_user_id || resolvedOwnerProfile.id || "";
 
         const resolvedUnitNumber = resolvedOwnerProfile.unitNumber;
-        const balanceResponse = await fetch(
+        const balanceResponse = await ownerFinancialFetch(
           `/api/accounting/owner-balance?associationId=${resolvedAssociationId}&ownerUserId=${resolvedOwnerUserId}&unitNumber=${resolvedUnitNumber}`
         );
 
@@ -691,6 +692,7 @@ router.replace("/admin-login");
 </main>
 );
 }
+
 
 
 

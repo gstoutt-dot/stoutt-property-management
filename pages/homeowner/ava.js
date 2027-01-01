@@ -1,3 +1,5 @@
+import OwnerFinancialVerification from "../../components/OwnerFinancialVerification";
+import { ownerFinancialFetch } from "../../lib/ownerFinancialFetch";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../lib/supabaseClient";
@@ -35,7 +37,7 @@ export default function HomeownerAva() {
 
     const [balanceResponse, messagesResponse, requestsResponse] =
       await Promise.all([
-        fetch(
+        ownerFinancialFetch(
           `/api/accounting/owner-balance?associationId=${encodeURIComponent(
             associationId
           )}&ownerUserId=${encodeURIComponent(
@@ -62,7 +64,7 @@ export default function HomeownerAva() {
     const messagesData = await messagesResponse.json();
     const requestsData = await requestsResponse.json();
 
-    if (balanceData?.success) setBalance(balanceData.balance || null);
+    setBalance(balanceData?.success ? balanceData.balance || null : null);
     if (messagesData?.success) setMessages(messagesData.messages || []);
     if (requestsData?.success) setRequests(requestsData.requests || []);
   }
@@ -184,7 +186,7 @@ export default function HomeownerAva() {
     return `Your current balance is ${formattedBalance}.`;
   }
 
-  const response = await fetch("/api/ava/get-owner-balance", {
+  const response = await ownerFinancialFetch("/api/ava/get-owner-balance", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -214,9 +216,7 @@ export default function HomeownerAva() {
     throw new Error(data?.error || "Unable to load Ava accounting response.");
   }
 
-  if (data?.balance) {
-    setBalance(data.balance);
-  }
+  setBalance(data?.success ? data.balance || null : null);
 
   return data.ava_accounting_response;
 }
@@ -505,6 +505,7 @@ const isAccountingQuestion =
 
       <section className="mx-auto grid max-w-7xl gap-6 px-6 py-8 lg:grid-cols-[1.15fr_0.85fr]">
         <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 shadow-2xl">
+          <OwnerFinancialVerification profile={ownerProfile} onVerified={loadAvaContext} />
           <div className="flex items-center gap-4 border-b border-white/10 pb-5">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-yellow-400 text-xl font-bold text-slate-950">
               A
@@ -646,3 +647,4 @@ const isAccountingQuestion =
     </main>
   );
 }
+

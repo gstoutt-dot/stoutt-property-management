@@ -1,4 +1,5 @@
 import { supabaseAdmin } from "../../../lib/supabaseAdmin";
+import { financialSelector, authorizeFinancialSession, getAuthorizedFinancialAccount, scopedFinancialLedger, issueFinancialPhoneCode, consumeFinancialPhoneCode } from "../../../lib/ownerFinancialAuthorization";
 
 function money(value) {
   return Number(value || 0);
@@ -232,93 +233,14 @@ export default async function handler(req, res) {
     });
   }
 
-  // SEC-005B: fail closed until authenticated homeowner/account identity mapping is verified.
-  // The previous lookup is retained for the reviewed SEC-006 restoration; no runtime bypass.
-  const financialAccessPendingIdentityVerification = true;
-  if (financialAccessPendingIdentityVerification) {
-    return res.status(403).json({
-      success: false,
-      error: "Financial account information is temporarily unavailable pending identity verification.",
-    });
-  }
-
   try {
-    const { associationId, ownerUserId, unitNumber } = req.query || {};
-
-    const cleanAssociationId = String(associationId || "").trim();
-    const cleanOwnerUserId = String(ownerUserId || "").trim();
-    const cleanUnitNumber = String(unitNumber || "").trim();
-
-    if (!cleanAssociationId) {
-      return res.status(400).json({
-        success: false,
-        error: "Missing associationId.",
-      });
-    }
-
-    if (!cleanOwnerUserId && !cleanUnitNumber) {
-      return res.status(400).json({
-        success: false,
-        error: "Missing ownerUserId or unitNumber.",
-      });
-    }
-
-    let balance = null;
-    let balanceError = null;
-
-    if (cleanOwnerUserId) {
-      const result = await supabaseAdmin
-        .from("owner_account_balances")
-        .select("*")
-        .eq("association_id", cleanAssociationId)
-        .eq("owner_user_id", cleanOwnerUserId)
-        .maybeSingle();
-
-      balance = result.data;
-      balanceError = result.error;
-    }
-
-    if (!balance && cleanUnitNumber) {
-      const result = await supabaseAdmin
-        .from("owner_account_balances")
-        .select("*")
-        .eq("association_id", cleanAssociationId)
-        .eq("unit_number", cleanUnitNumber)
-        .maybeSingle();
-
-      balance = result.data;
-      balanceError = result.error;
-    }
-
-    if (balanceError || !balance) {
-      return res.status(404).json({
-        success: false,
-        error: "Owner balance not found.",
-        details: balanceError || null,
-      });
-    }
-
-    const { data: identity } = await supabaseAdmin
-      .from("accounting_identity_links")
-      .select("*")
-      .eq("association_id", cleanAssociationId)
-      .eq("unit_number", balance.unit_number)
-      .maybeSingle();
-
-    let ledgerQuery = supabaseAdmin
-      .from("owner_account_ledger_entries")
-      .select(
-        "transaction_type,transaction_date,due_date,description,memo,charge_amount,payment_amount,credit_amount,open_balance,status,source,synced_at"
-      )
-      .eq("association_id", cleanAssociationId)
-      .order("transaction_date", { ascending: false });
-
-    if (balance.unit_number) {
-      ledgerQuery = ledgerQuery.eq("unit_number", balance.unit_number);
-    } else if (balance.owner_user_id) {
-      ledgerQuery = ledgerQuery.eq("owner_user_id", balance.owner_user_id);
-    }
-
+    const selector = financialSelector(req.query);
+    const auth = selector && await authorizeFinancialSession(req, selector);
+    const account = auth && await getAuthorizedFinancialAccount(auth.grant);
+    if (!account) return res.status(403).json({success:false,error:"Verified financial access is required. Contact management to enroll or verify your account."});
+    const { balance, identity } = account;
+    const ledgerQuery = scopedFinancialLedger(auth.grant,
+      "transaction_type,transaction_date,due_date,description,memo,charge_amount,payment_amount,credit_amount,open_balance,status,source,synced_at");
     const { data: ledgerEntries, error: ledgerError } = await ledgerQuery;
 
     const safeLedgerEntries =
@@ -381,15 +303,14 @@ export default async function handler(req, res) {
         responseBalance,
         ledgerSummary
       ),
-      ledger_error: ledgerError ? ledgerError.message : null,
+      ledger_error: ledgerError ? "Unable to load ledger." : null,
     });
   } catch (error) {
     console.error("Owner balance API failed:", error);
 
     return res.status(500).json({
       success: false,
-      error: error?.message || "Unexpected owner balance error.",
-      stack: error?.stack || null,
+      error: "Unable to load owner balance.",
     });
   }
 }

@@ -1,3 +1,4 @@
+import { ownerFinancialFetch } from "../lib/ownerFinancialFetch";
 import { useEffect, useMemo, useState } from "react";
 
 export default function OwnerBalanceCard({
@@ -25,7 +26,7 @@ export default function OwnerBalanceCard({
       if (ownerUserId) params.set("ownerUserId", ownerUserId);
       if (unitNumber) params.set("unitNumber", unitNumber);
 
-      const response = await fetch(
+      const response = await ownerFinancialFetch(
         `/api/accounting/owner-balance?${params.toString()}`
       );
 
@@ -334,3 +335,4 @@ function HealthBadge({ accountHealth }) {
     </div>
   );
 }
+

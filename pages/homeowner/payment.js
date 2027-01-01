@@ -1,3 +1,4 @@
+import { ownerFinancialFetch } from "../../lib/ownerFinancialFetch";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -71,7 +72,7 @@ export default function HomeownerPaymentPage() {
         const resolvedUnitNumber =
           resolvedOwnerProfile?.unitNumber || FALLBACK_UNIT_NUMBER;
 
-        const balanceResponse = await fetch(
+        const balanceResponse = await ownerFinancialFetch(
           `/api/accounting/owner-balance?associationId=${resolvedAssociationId}&ownerUserId=${resolvedOwnerUserId}&unitNumber=${resolvedUnitNumber}`
         );
 
@@ -259,3 +260,4 @@ export default function HomeownerPaymentPage() {
     </main>
   );
 }
+

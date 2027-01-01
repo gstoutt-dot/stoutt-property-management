@@ -1,3 +1,4 @@
+import { ownerFinancialFetch } from "../lib/ownerFinancialFetch";
 import { useEffect, useMemo, useState } from "react";
 
 function money(value) {
@@ -54,7 +55,7 @@ export default function OwnerAccountLedger({
         unitNumber: unitNumber || "",
       });
 
-      const response = await fetch(`/api/owner/account-ledger?${params}`);
+      const response = await ownerFinancialFetch(`/api/owner/account-ledger?${params}`);
       const result = await response.json();
 
       if (!response.ok || !result?.success) {
@@ -261,3 +262,4 @@ export default function OwnerAccountLedger({
     </div>
   );
 }
+
