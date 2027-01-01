@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { supabaseAdmin } from "../../../lib/supabaseAdmin";
 import { financialSelector, authorizeFinancialSession, getAuthorizedFinancialAccount, scopedFinancialLedger, issueFinancialPhoneCode, consumeFinancialPhoneCode, processPortalVerification } from "../../../lib/ownerFinancialAuthorization";
 
@@ -197,6 +198,15 @@ function buildAvaAccountingMessage(balance, ledgerSummary, verification) {
   return parts.join(" ");
 }
 
+function isAuthorizedAvaPhone(req) {
+  const expected = process.env.BOSAI_AVA_INTAKE_TOKEN_SHA256;
+  if (typeof expected !== "string" || !/^[a-f0-9]{64}$/i.test(expected)) return false;
+  const authorization = req.headers?.authorization;
+  const match = typeof authorization === "string" && /^Bearer ([a-f0-9]{64})$/i.exec(authorization);
+  if (!match) return false;
+  return timingSafeEqual(createHash("sha256").update(match[1], "utf8").digest(), Buffer.from(expected, "hex"));
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store, private");
   if (!["GET", "POST"].includes(req.method)) {
@@ -214,14 +224,31 @@ export default async function handler(req, res) {
       const result = await processPortalVerification(req,selector,source,res);
       return res.status(result.success ? 200 : 403).json(result);
     }
-    if (source.action === "issue_phone_code") {
-      if (req.method !== "POST" || !selector) return res.status(400).json({success:false,verified:false});
-      try { await issueFinancialPhoneCode(selector); } catch { /* Do not reveal account existence or recipient. */ }
-      return res.status(200).json({success:false,verified:false,needs_verification:true,
-        ava_accounting_response:"If the account is enrolled, a one-time code has been sent to its verified email address. Please read the eight-digit code from that email, or contact management for assistance."});
+    const phoneAction = source.action === "issue_phone_code" || source.action === "verify_phone_code";
+    if (phoneAction && !isAuthorizedAvaPhone(req)) {
+      return res.status(401).json({success:false,verified:false,error:"Unauthorized Ava integration."});
     }
-    let auth = selector && await authorizeFinancialSession(req, selector);
-    if (!auth && req.method === "POST" && selector) auth = await consumeFinancialPhoneCode(source,selector);
+    if (phoneAction && (req.method !== "POST" || !selector)) {
+      return res.status(400).json({success:false,verified:false,error:"Invalid request."});
+    }
+    if (source.action === "issue_phone_code") {
+      let delivery_status = "unavailable";
+      try {
+        const sent = await issueFinancialPhoneCode(selector);
+        if (sent === true) delivery_status = "submitted";
+        else if (sent === false) delivery_status = "existing_or_rate_limited";
+      } catch { /* No provider error or recipient disclosed. */ }
+      const messages = {
+        submitted: "The email service accepted the verification code request. Please allow time for delivery and read the eight-digit code when it arrives.",
+        existing_or_rate_limited: "A new code was not sent. Check for the previously requested code or contact management for assistance.",
+        unavailable: "I could not confirm that a code was sent. I can help you reach management or use your homeowner portal."
+      };
+      return res.status(200).json({success:false,verified:false,needs_verification:true,delivery_status,
+        ava_accounting_response:messages[delivery_status]});
+    }
+    const auth = source.action === "verify_phone_code"
+      ? await consumeFinancialPhoneCode(source,selector)
+      : selector && await authorizeFinancialSession(req, selector);
     const account = auth && await getAuthorizedFinancialAccount(auth.grant);
     if (!account) return res.status(200).json({
       success:false,verified:false,needs_management_follow_up:true,
