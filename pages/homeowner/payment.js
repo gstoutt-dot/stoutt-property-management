@@ -1,3 +1,4 @@
+import OwnerFinancialVerification from "../../components/OwnerFinancialVerification";
 import { ownerFinancialFetch } from "../../lib/ownerFinancialFetch";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -138,7 +139,10 @@ export default function HomeownerPaymentPage() {
           </div>
         )}
 
-        {loadError && (
+        {loadError && ownerProfile && /Verified financial access/.test(loadError) && (
+ <OwnerFinancialVerification profile={ownerProfile} onVerified={() => window.location.reload()} />
+)}
+{loadError && (
           <div className="rounded-3xl border border-red-400/30 bg-red-500/10 p-7 text-red-200">
             {loadError}
           </div>

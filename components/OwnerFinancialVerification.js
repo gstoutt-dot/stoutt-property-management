@@ -1,63 +1,32 @@
 import { useState } from "react";
-import { supabase } from "../lib/supabaseClient";
 import { ownerFinancialFetch } from "../lib/ownerFinancialFetch";
 
 export default function OwnerFinancialVerification({ profile, onVerified }) {
-  const [factor, setFactor] = useState(null);
-  const [qr, setQr] = useState("");
-  const [otp, setOtp] = useState("");
-  const [phoneCode, setPhoneCode] = useState("");
-  const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
-  async function run(work) {
-    setBusy(true); setMessage(""); setPhoneCode("");
-    try { await work(); } catch (error) { setMessage(error.message || "Verification failed."); }
-    finally { setBusy(false); }
-  }
-  async function start() {
-    await run(async () => {
-      const {data: sessionData} = await supabase.auth.getSession();
-      if (!sessionData?.session) throw new Error("Sign in first.");
-      const {data, error} = await supabase.auth.mfa.listFactors();
-      if (error) throw error;
-      const existing = data.totp?.find(f => f.status === "verified");
-      if (existing) {setFactor(existing.id); setMessage("Enter the code from your authenticator."); return;}
-      const enrolled = await supabase.auth.mfa.enroll({factorType:"totp"});
-      if (enrolled.error) throw enrolled.error;
-      setFactor(enrolled.data.id); setQr(enrolled.data.totp.qr_code);
-      setMessage("Scan the QR code with your authenticator, then enter its code. Management must approve your financial account link before access is enabled.");
-    });
-  }
-  async function verify() {
-    await run(async () => {
-      const {error} = await supabase.auth.mfa.challengeAndVerify({factorId:factor,code:otp});
-      if (error) throw error;
-      setQr(""); setOtp(""); setFactor(null);
-      setMessage("Authenticator verified. Financial access also requires an approved account link.");
-      await onVerified?.();
-    });
-  }
-  async function issue() {
-    await run(async () => {
-      const response = await ownerFinancialFetch("/api/ava/get-owner-balance", {
+  const [code,setCode]=useState("");
+  const [message,setMessage]=useState("");
+  const [busy,setBusy]=useState(false);
+  async function submit(action) {
+    setBusy(true);setMessage("");
+    try {
+      const response=await ownerFinancialFetch("/api/ava/get-owner-balance",{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({action:"issue_phone_code",associationId:profile?.association_id,unitNumber:profile?.unitNumber})
+        body:JSON.stringify({action,associationId:profile?.association_id,unitNumber:profile?.unitNumber,verificationCode:action==="verify_email_code"?code:undefined})
       });
       const data=await response.json();
-      if (!response.ok || !data.success) throw new Error("Verified financial access is required. Contact management if you have not been enrolled.");
-      setPhoneCode(data.code); setMessage("Read this single-use code to Ava during your financial inquiry. It expires in five minutes.");
-    });
+      if(!response.ok || !data.success) throw new Error(data.error || "Unable to verify your account.");
+      setMessage(data.message);
+      if(action==="verify_email_code"){setCode("");await onVerified?.();}
+    } catch(error){setMessage(error.message || "Verification failed.");}
+    finally{setBusy(false);}
   }
   return <div className="mb-4 rounded-xl border border-white/15 p-4">
-    <h3 className="font-semibold">Financial identity verification</h3>
-    <div className="mt-2 flex flex-wrap gap-2">
-      <button type="button" disabled={busy} onClick={start} className="rounded border border-yellow-400 px-3 py-2">Verify authenticator</button>
-      <button type="button" disabled={busy} onClick={issue} className="rounded border border-yellow-400 px-3 py-2">Get Ava phone verification code</button>
+    <h3 className="font-semibold">Verify financial access</h3>
+    <p className="mt-2 text-sm">We will send a code to your approved email address. Enter it here to securely view your account.</p>
+    <button type="button" disabled={busy || !profile?.association_id || !profile?.unitNumber} onClick={()=>submit("issue_email_code")} className="mt-3 rounded border border-yellow-400 px-3 py-2">Send verification code</button>
+    <div className="mt-3 flex flex-wrap gap-2">
+      <input value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,"").slice(0,8))} inputMode="numeric" autoComplete="one-time-code" aria-label="Email verification code" placeholder="8-digit code" className="rounded bg-slate-800 p-2"/>
+      <button type="button" disabled={busy || code.length!==8} onClick={()=>submit("verify_email_code")} className="rounded border px-3 py-2">Verify</button>
     </div>
-    {qr && <img src={qr} alt="Authenticator enrollment QR code" className="mt-3 h-40 w-40 bg-white" />}
-    {factor && <div className="mt-2 flex gap-2"><input value={otp} onChange={e=>setOtp(e.target.value)} inputMode="numeric" autoComplete="one-time-code" aria-label="Authenticator code" className="rounded bg-slate-800 p-2" /><button type="button" disabled={busy || !/^\d{6}$/.test(otp)} onClick={verify} className="rounded border px-3">Verify</button></div>}
-    {phoneCode && <p className="mt-2 font-mono text-xl" aria-live="polite">{phoneCode.match(/.{1,4}/g).join(" ")}</p>}
     {message && <p className="mt-2 text-sm" role="status">{message}</p>}
   </div>;
 }
-

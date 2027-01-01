@@ -1,5 +1,5 @@
 import { supabaseAdmin } from "../../../lib/supabaseAdmin";
-import { financialSelector, authorizeFinancialSession, getAuthorizedFinancialAccount, scopedFinancialLedger, issueFinancialPhoneCode, consumeFinancialPhoneCode } from "../../../lib/ownerFinancialAuthorization";
+import { financialSelector, authorizeFinancialSession, getAuthorizedFinancialAccount, scopedFinancialLedger, issueFinancialPhoneCode, consumeFinancialPhoneCode, processPortalVerification } from "../../../lib/ownerFinancialAuthorization";
 
 function money(value) {
   return Number(value || 0);
@@ -209,18 +209,23 @@ export default async function handler(req, res) {
   try {
     const source = req.method === "GET" ? req.query || {} : req.body || {};
     const selector = financialSelector(source);
-    let auth = selector && await authorizeFinancialSession(req, selector);
-    if (source.action === "issue_phone_code") {
-      if (req.method !== "POST" || !auth || !await getAuthorizedFinancialAccount(auth.grant))
-        return res.status(403).json({success:false,error:"Verified financial access is required."});
-      return res.status(200).json({success:true,...await issueFinancialPhoneCode(auth)});
+    if (source.action === "issue_email_code" || source.action === "verify_email_code") {
+      if (req.method !== "POST" || !selector) return res.status(400).json({success:false,error:"Invalid request."});
+      const result = await processPortalVerification(req,selector,source);
+      return res.status(result.success ? 200 : 403).json(result);
     }
-    if (!auth && req.method === "POST" && selector)
-      auth = await consumeFinancialPhoneCode(source, selector);
+    if (source.action === "issue_phone_code") {
+      if (req.method !== "POST" || !selector) return res.status(400).json({success:false,verified:false});
+      try { await issueFinancialPhoneCode(selector); } catch { /* Do not reveal account existence or recipient. */ }
+      return res.status(200).json({success:false,verified:false,needs_verification:true,
+        ava_accounting_response:"If the account is enrolled, a one-time code has been sent to its verified email address. Please read the eight-digit code from that email, or contact management for assistance."});
+    }
+    let auth = selector && await authorizeFinancialSession(req, selector);
+    if (!auth && req.method === "POST" && selector) auth = await consumeFinancialPhoneCode(source,selector);
     const account = auth && await getAuthorizedFinancialAccount(auth.grant);
     if (!account) return res.status(200).json({
       success:false,verified:false,needs_management_follow_up:true,
-      ava_accounting_response:"For your privacy, please sign in to your homeowner portal and obtain a one-time financial verification code, or contact management for assistance."
+      ava_accounting_response:"For your privacy, please request a one-time verification code sent to your approved email, or contact management for assistance."
     });
     const {balance} = account;
     const associationId = auth.grant.association_id;
