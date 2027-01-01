@@ -1,4 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
+import { supabase } from "../lib/supabaseClient";
+
+async function submitOwnerProvisioning(payload) {
+  const {data:{session}}=await supabase.auth.getSession();
+  if(!session?.access_token) throw new Error("Please sign in as management first.");
+  return fetch("/api/onboarding/create-owner-access",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify(payload)});
+}
 
 const initialAccess = {
   associationId: "622aaf96-ae1c-4f98-b0b2-00cc9178c2a2",
@@ -68,13 +75,7 @@ export default function OwnerAccessProvisioning() {
     setSuccess("");
 
     try {
-      const response = await fetch("/api/onboarding/create-owner-access", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(form),
-      });
+      const response = await submitOwnerProvisioning(form);
 
       const data = await response.json();
 

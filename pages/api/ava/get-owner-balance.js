@@ -211,7 +211,7 @@ export default async function handler(req, res) {
     const selector = financialSelector(source);
     if (source.action === "issue_email_code" || source.action === "verify_email_code") {
       if (req.method !== "POST" || !selector) return res.status(400).json({success:false,error:"Invalid request."});
-      const result = await processPortalVerification(req,selector,source);
+      const result = await processPortalVerification(req,selector,source,res);
       return res.status(result.success ? 200 : 403).json(result);
     }
     if (source.action === "issue_phone_code") {

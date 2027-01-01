@@ -142,7 +142,7 @@ export default function HomeownerPaymentPage() {
         {loadError && ownerProfile && /Verified financial access/.test(loadError) && (
  <OwnerFinancialVerification profile={ownerProfile} onVerified={() => window.location.reload()} />
 )}
-{loadError && (
+{loadError && !(ownerProfile && /Verified financial access/.test(loadError)) && (
           <div className="rounded-3xl border border-red-400/30 bg-red-500/10 p-7 text-red-200">
             {loadError}
           </div>

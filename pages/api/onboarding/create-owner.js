@@ -1,18 +1,22 @@
 import { randomUUID } from "crypto";
 import { supabaseAdmin } from "../../../lib/supabaseAdmin";
+import { requireOwnerProvisioning } from "../../../lib/ownerProvisioningAuthorization";
 
 function getBaseUrl(req) {
-  const protocol = req.headers["x-forwarded-proto"] || "https";
-  const host = req.headers.host;
-  return `${protocol}://${host}`;
+  const host=String(req.headers.host || "").toLowerCase();
+  const allowed=["stouttmgmt.com","www.stouttmgmt.com",process.env.VERCEL_URL,process.env.VERCEL_PROJECT_PRODUCTION_URL].filter(Boolean);
+  if(!allowed.includes(host)) throw new Error("Unrecognized onboarding origin.");
+  return "https://"+host;
 }
 
-async function postJson(url, payload) {
+async function postJson(url, payload, authorization) {
   const response = await fetch(url, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      ...(authorization ? {Authorization:authorization} : {}),
     },
+    redirect:"error",
     body: JSON.stringify(payload),
   });
 
@@ -64,6 +68,8 @@ export default async function handler(req, res) {
         error: "Association ID is required.",
       });
     }
+
+    if (!await requireOwnerProvisioning(req,res,resolvedAssociationId)) return;
 
     if (!normalizedUnitNumber || !normalizedOwnerName || !normalizedOwnerEmail) {
       return res.status(400).json({
@@ -193,7 +199,8 @@ if (existingAccessRecord?.owner_user_id) {
         accessStatus: "Active",
         financialAccessStatus: "Enabled",
         inviteStatus: "Accepted",
-      }
+      },
+      req.headers.authorization
     );
 
     return res.status(200).json({

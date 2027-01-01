@@ -1,4 +1,5 @@
 import { supabaseAdmin } from "../../../lib/supabaseAdmin";
+import { requireOwnerProvisioning } from "../../../lib/ownerProvisioningAuthorization";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -52,6 +53,8 @@ export default async function handler(req, res) {
       });
     }
 
+    if (!await requireOwnerProvisioning(req,res,resolvedAssociationId)) return;
+
     if (!normalizedUnitNumber || !normalizedOwnerName || !normalizedOwnerEmail) {
       return res.status(400).json({
         success: false,
@@ -62,43 +65,22 @@ export default async function handler(req, res) {
         const now = new Date().toISOString();
 
     let resolvedAuthUserId = null;
-
-    const { data: authUsersData, error: authUsersError } =
-      await supabaseAdmin.auth.admin.listUsers();
-
-    if (authUsersError) {
-      throw authUsersError;
-    }
-
-    const existingAuthUser = authUsersData?.users?.find(
-      (user) => user.email?.toLowerCase() === normalizedOwnerEmail
-    );
-
-            if (existingAuthUser?.id) {
-      resolvedAuthUserId = existingAuthUser.id;
-
-      const { error: updatePasswordError } =
-        await supabaseAdmin.auth.admin.updateUserById(resolvedAuthUserId, {
-          password: "Owner123456!",
-        });
-
-      if (updatePasswordError) {
-        throw updatePasswordError;
-      }
+    let invitationSent = false;
+    let emailConfirmed = false;
+    const {data:authUsersData,error:authUsersError}=await supabaseAdmin.auth.admin.listUsers({page:1,perPage:1000});
+    if(authUsersError) throw authUsersError;
+    const existingAuthUser=authUsersData?.users?.find(user=>user.email?.toLowerCase()===normalizedOwnerEmail);
+    if(existingAuthUser?.id){
+      // Never overwrite an existing user's password or manually confirm email.
+      resolvedAuthUserId=existingAuthUser.id;
+      emailConfirmed=Boolean(existingAuthUser.email_confirmed_at);
     } else {
-                  const { data: createdAuthUser, error: createAuthError } =
-        await supabaseAdmin.auth.admin.createUser({
-          email: normalizedOwnerEmail,
-          password: "Owner123456!",
-          email_confirm: true
-        });
-
-      if (createAuthError) {
-        console.error("AUTH CREATE ERROR:", createAuthError);
-        throw createAuthError;
-      }
-
-      resolvedAuthUserId = createdAuthUser.user.id;
+      const {data:invited,error:inviteError}=await supabaseAdmin.auth.admin.inviteUserByEmail(normalizedOwnerEmail,{
+        redirectTo:"https://www.bosaisoftware.com/reset-password"
+      });
+      if(inviteError) throw inviteError;
+      resolvedAuthUserId=invited.user.id;
+      invitationSent=true;
     }
 
       const payload = {
@@ -113,12 +95,11 @@ export default async function handler(req, res) {
       owner_email: normalizedOwnerEmail,
          
       portal_role: portalRole || "Owner",
-access_status: accessStatus || "Active",
-financial_access_status: financialAccessStatus || "Enabled",
-invite_status: inviteStatus || "Accepted",
+access_status: emailConfirmed ? (accessStatus || "Active") : "Pending",
+financial_access_status: emailConfirmed ? (financialAccessStatus || "Enabled") : "Pending",
+invite_status: emailConfirmed ? (inviteStatus || "Accepted") : (invitationSent ? "Sent" : "Pending"),
 
-      invitation_sent_at:
-  inviteStatus === "Sent" || inviteStatus === "Accepted" ? now : null,
+      invitation_sent_at: invitationSent ? now : null,
       updated_at: now,
     };
 

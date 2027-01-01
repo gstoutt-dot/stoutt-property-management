@@ -20,8 +20,8 @@ export default function OwnerFinancialVerification({ profile, onVerified }) {
     finally{setBusy(false);}
   }
   return <div className="mb-4 rounded-xl border border-white/15 p-4">
-    <h3 className="font-semibold">Verify financial access</h3>
-    <p className="mt-2 text-sm">We will send a code to your approved email address. Enter it here to securely view your account.</p>
+    <h3 className="font-semibold">Verify this browser</h3>
+    <p className="mt-2 text-sm">For your security, verify this browser once. We will remember it for 30 days, so you can sign in normally afterward. Only verify a private browser you trust.</p>
     <button type="button" disabled={busy || !profile?.association_id || !profile?.unitNumber} onClick={()=>submit("issue_email_code")} className="mt-3 rounded border border-yellow-400 px-3 py-2">Send verification code</button>
     <div className="mt-3 flex flex-wrap gap-2">
       <input value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,"").slice(0,8))} inputMode="numeric" autoComplete="one-time-code" aria-label="Email verification code" placeholder="8-digit code" className="rounded bg-slate-800 p-2"/>

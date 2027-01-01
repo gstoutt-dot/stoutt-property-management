@@ -1,4 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
+import { supabase } from "../lib/supabaseClient";
+
+async function submitOwnerProvisioning(payload) {
+  const {data:{session}}=await supabase.auth.getSession();
+  if(!session?.access_token) throw new Error("Please sign in as management first.");
+  return fetch("/api/onboarding/create-owner",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify(payload)});
+}
 
 const initialOwner = {
   associationId: "622aaf96-ae1c-4f98-b0b2-00cc9178c2a2",
@@ -370,13 +377,7 @@ const payload = {
   openingBalance,
 };
 
-      const response = await fetch("/api/onboarding/create-owner", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
+      const response = await submitOwnerProvisioning(payload);
 
       const data = await response.json();
 
@@ -424,13 +425,7 @@ const payload = {
   accountNumber: form.accountNumber || form.unitNumber,
 };
 
-const response = await fetch("/api/onboarding/create-owner", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify(payload),
-});
+const response = await submitOwnerProvisioning(payload);
 
 const data = await response.json();
 
