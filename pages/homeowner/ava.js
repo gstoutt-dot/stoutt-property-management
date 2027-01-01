@@ -505,7 +505,9 @@ const isAccountingQuestion =
 
       <section className="mx-auto grid max-w-7xl gap-6 px-6 py-8 lg:grid-cols-[1.15fr_0.85fr]">
         <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 shadow-2xl">
-          <OwnerFinancialVerification profile={ownerProfile} onVerified={loadAvaContext} />
+          {!loading && !balance && ownerProfile?.association_id && ownerProfile?.unitNumber && (
+            <OwnerFinancialVerification profile={ownerProfile} onVerified={loadAvaContext} />
+          )}
           <div className="flex items-center gap-4 border-b border-white/10 pb-5">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-yellow-400 text-xl font-bold text-slate-950">
               A
